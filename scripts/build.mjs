@@ -107,16 +107,23 @@ const DEAL = [
   'A real person approves every profile. No fakes, no catfish.',
 ];
 const mail = '<a href="mailto:hello@getsurr.com">hello@getsurr.com</a>';
+// the footer (brief getsurr-site-footer-instagram in the app repo): press is reached from support, not here; instagram is
+// the one word that leaves the site, so it opens a new tab and is never the current page.
+const IG = 'https://www.instagram.com/surr.sayless/';
 const footer = (here) =>
   [
+    ['the deal', `${BASE}deal/`],
     ['made', `${BASE}made/`],
-    ['press', `${BASE}press/`],
+    ['instagram', IG],
     ['support', `${BASE}support/`],
     ['imprint', `${BASE}imprint/`],
     ['privacy', `${BASE}privacy/`],
-    ['the deal', `${BASE}deal/`],
   ]
-    .map(([t, h]) => `<a href="${h}"${t === here ? ' aria-current="page"' : ''}>${t}</a>`)
+    .map(([t, h]) =>
+      h === IG
+        ? `<a href="${h}" target="_blank" rel="noopener">${t}</a>`
+        : `<a href="${h}"${t === here ? ' aria-current="page"' : ''}>${t}</a>`,
+    )
     .join('');
 
 // the share picture and the tab icon (decision 2026-10-01-site-share-picture in the app repo): every public page,
@@ -204,7 +211,8 @@ ${contactForm}
 <p>To pause instead: you tab → account → freeze account.</p>
 <p>To report or block someone: the ··· menu on their profile, or in the chat.</p>
 <p>To leave the map: you tab → location, off.</p>
-<p>What the map knows about you, and what keeps you safe: <a href="${BASE}seen/">seen, not tracked →</a></p>`,
+<p>What the map knows about you, and what keeps you safe: <a href="${BASE}seen/">seen, not tracked →</a></p>
+<p>Press or investors: <a href="${BASE}press/">the press page</a>.</p>`,
     'support',
     'support/',
   ).replace('</body>', `<script src="${BASE}config.js"></script>\n<script src="${BASE}contact.js"></script>\n</body>`),

@@ -298,7 +298,7 @@
   }
   function secList(phone) {
     return '<section class="ds"><div>' + head('06', 'the list', 'not today?') + '</div><div><p class="body">Leave your email and city. We\'ll send you a code when there\'s room.</p><div data-form></div>' +
-      (phone ? '<footer class="sfoot"><a href="/press/">press</a><a href="/support/">support</a><a href="/imprint/">imprint</a><a href="/privacy/">privacy</a><a href="/deal/">the deal</a></footer>' : '') + '</div></section>';
+      (phone ? '<footer class="sfoot"><a href="/deal/">the deal</a><a href="/made/">made</a><a href="https://www.instagram.com/surr.sayless/" target="_blank" rel="noopener">instagram</a><a href="/support/">support</a><a href="/imprint/">imprint</a><a href="/privacy/">privacy</a></footer>' : '') + '</div></section>';
   }
 
   /* ————— the pay bar ————— */
