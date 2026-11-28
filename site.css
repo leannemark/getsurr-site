@@ -320,7 +320,7 @@ form.ask .err{margin:8px 0 0 16px}
 .sec form.list{margin-top:4px}
 .sec form.list .phone button{font-size:12px;padding:8px 14px}
 /* the footer on the phone: under the list form, the last thing on the last screen */
-.sfoot{margin-top:28px;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 14px}
+.sfoot{margin-top:28px;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 12px}
 .sfoot a{text-decoration:none}
 .snapdoor{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));font-family:var(--mono);font-size:11px;color:var(--grey2);display:flex;justify-content:space-between;gap:12px}
 .snapdoor a{white-space:nowrap;text-decoration:none}
@@ -389,7 +389,7 @@ form.ask .err{margin:8px 0 0 16px}
 .plain ol{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:12px;color:var(--grey2)}
 .plain ol li{display:grid;grid-template-columns:28px 1fr;gap:8px}
 .plain ol b{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--grey);padding-top:3px}
-.plain footer{margin-top:48px;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 14px}
+.plain footer{margin-top:48px;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 12px}
 .plain footer a{text-decoration:none}.plain footer a:hover,.plain footer a[aria-current]{color:var(--ink)}
 
 /* ————— "seen, not tracked" as a sheet over the one page (site.js opens it from the map text's link).
