@@ -61,6 +61,14 @@ body.is-desk{overflow:hidden}
 .door a,.dl a{text-decoration:none}
 .door b,.dl b{color:var(--ink);font-weight:400}
 .door a:hover b{text-decoration:underline;text-underline-offset:3px}
+/* the beta door bottom left of the one page (brief getsurr-site-beta-door-laptop, a): the line and the phone's two buttons,
+   a little smaller; the drive page keeps the plain .door line */
+.door.bd{bottom:7px;align-items:center;gap:12px}
+.door.bd .lopen{margin:0 8px 0 0}
+.door.bd .lbtn{height:40px;line-height:40px;padding:0 22px}
+.door.bd .lbtn.nocode{line-height:38px}
+/* a narrow window: the row one line above the footer links, 16px clear (the footer stays) */
+@media (max-width:950px){.door.bd{bottom:50px}}
 .foot{position:absolute;right:24px;bottom:20px;z-index:20;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;gap:14px}
 .foot a{text-decoration:none}.foot a:hover{color:var(--ink)}
 
@@ -161,6 +169,17 @@ body.is-desk{overflow:hidden}
 .br-list{left:calc(var(--cell) * 2.1);right:var(--cell);min-height:34%;justify-content:center;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);flex-direction:column;border-right:0;padding:22px 24px 24px}
 .br-list h3{padding-right:56px}
 .br-list .body{margin-top:6px}
+/* an opened box always ends 16px above the row (owner, 2026-12-01): 63px = the row's 7 + 40 + 16; 106px stacked = 50 + 40 + 16.
+   Only short or narrow windows change; on a big screen the boxes already end higher. */
+.br-surr{bottom:max(6%,63px)}
+.br-nights{bottom:max(10%,63px);top:auto}
+.br-map .v{bottom:max(8%,63px)}
+@media (max-width:950px){
+  .br-surr{bottom:max(6%,106px)}
+  .br-map .v{bottom:max(8%,106px)}
+  .br-nights{bottom:max(10%,106px);height:auto;border-top:1px solid var(--line)}
+  .br-list{top:auto;bottom:106px;-webkit-transform:none;transform:none;max-height:calc(100% - 130px);overflow:auto}
+}
 form.list{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:14px;align-items:flex-end}
 form.list input{background:none;border:0;border-bottom:1px solid #333;border-radius:0;color:var(--ink);font-family:var(--mono);font-size:12px;padding:6px 0;flex:1 1 30%;min-width:120px;-webkit-appearance:none;appearance:none}
 form.list input::placeholder{color:var(--grey)}
