@@ -774,6 +774,7 @@
   var wrap = $('#snapwrap'), snap = $('#snap'), ssplash = $('#ssplash'), s0 = $('#s0');
   var menu = $('#menu'), menuBtns = $$('#menu button'), downBtn = $('#down'), ticks = $$('#ticks i'), tickBox = $('#ticks');
   var secs = $$('.sec', snap);
+  wrap.classList.add('landing'); /* the door bar waits until the first screen is left (mark() below) */
   function vh() { document.documentElement.style.setProperty('--vh', (innerHeight / 100) + 'px'); }
   vh(); addEventListener('resize', vh);
   function sec(id) { return $('.sec[data-i="' + id + '"]', snap); }
@@ -829,6 +830,7 @@
     ticks.forEach(function (t, i) { t.classList.toggle('on', i === n); });
     tickBox.classList.toggle('on', away);
     onLanding = !away;
+    wrap.classList.toggle('landing', !away);
     menuBtns.forEach(function (b) { b.classList.toggle('on', away && b.dataset.i === el.dataset.i); });
     if (away) showMenu(); else hideMenu();
     if (radio) radio.phone(el.dataset.i === 'nights');
@@ -847,12 +849,30 @@
   downBtn.addEventListener('click', function () { goSec('surr'); });
 
   /* ————— both: the door line and the "join the list" link ————— */
+  /* on the phone a door tap leaves a step in the history, so the browser's back returns to the screen it was tapped on
+     (brief getsurr-site-beta-door); the step remembers where the snap stood, and a second tap replaces the step rather than adding one */
+  function doorStep(go) {
+    try {
+      var here = history.state;
+      if (here && here.door) { history.replaceState({ door: go, at: here.at }, '', BASE + go + '/'); return; }
+      history.replaceState({ at: snap.scrollTop }, '');
+      history.pushState({ door: go, at: snap.scrollTop }, '', BASE + go + '/');
+    } catch (e) { /* file:// or sandbox */ }
+  }
+  addEventListener('popstate', function (e) {
+    if (deskMQ.matches || !snap.classList.contains('open')) return;
+    var st = e.state;
+    if (!st || st.seen) return;
+    var sh = $('[data-sheet]'); if (sh && !sh.hidden) return; /* this back closed the seen sheet (its own listener ran first) */
+    if (st.door) goSec(st.door === 'beta' ? 'surr' : 'list', st.door === 'beta');
+    else if (typeof st.at === 'number') snap.scrollTo({ top: st.at, behavior: smooth });
+  });
   $$('[data-go]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
       var beta = a.dataset.go === 'beta';
       if (deskMQ.matches) openDesk(beta ? 'surr' : 'list', beta);
-      else goSec(beta ? 'surr' : 'list', beta);
+      else { doorStep(a.dataset.go); goSec(beta ? 'surr' : 'list', beta); }
     });
   });
 

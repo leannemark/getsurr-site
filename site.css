@@ -292,6 +292,17 @@ form.ask .err{margin:8px 0 0 16px}
 @keyframes arrive{from{opacity:0;transform:translateY(24px)}}
 .land{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .land .big{font-size:56px}
+/* the door on the first screen (brief getsurr-site-beta-door, a): the beta is open, the code and the list */
+.ldoor{margin-top:54px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lopen{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--grey2);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lopen i{width:6px;height:6px;border-radius:50%;background:var(--red);flex:none}
+.lbtn{display:block;height:46px;line-height:46px;box-sizing:border-box;padding:0 24px;border-radius:999px;font-family:var(--mono);font-size:12px;text-decoration:none;white-space:nowrap}
+.lbtn.code{background:var(--ink);color:#050505}
+.lbtn.code:hover,.lbtn.code:active{background:#fff}
+.lbtn.nocode{line-height:44px;border:1px solid #3a3a3a;color:var(--grey2)}
+.lbtn.nocode:hover,.lbtn.nocode:active{border-color:var(--ink)}
+@media (max-height:700px){.ldoor{margin-top:30px}}
+@media (max-height:560px){.land{padding-bottom:calc(140px + env(safe-area-inset-bottom))}.ldoor{margin-top:20px}}
 .down{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));padding:12px 20px!important;font-size:18px}
 .sec .bg{position:relative;height:44%;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .sec .bg > img,.sec .bg > canvas{width:100%;height:100%;object-fit:cover;display:block}
@@ -305,7 +316,7 @@ form.ask .err{margin:8px 0 0 16px}
 .sec.surr.beta-open .bg{height:auto;justify-content:flex-start;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 22px) 20px 6px}
 .sec.surr.beta-open .bg::after{display:none}
 .sec.surr.beta-open .bg .mark{font-size:30px;line-height:1;color:var(--grey2)}
-.sec .scrollwrap{flex:1;min-height:0;margin-bottom:calc(46px + env(safe-area-inset-bottom))}
+.sec .scrollwrap{flex:1;min-height:0;margin-bottom:calc(64px + env(safe-area-inset-bottom))}
 .sec .scrollwrap .more{right:20px;bottom:6px}
 .sec .scroll{padding:8px 20px 28px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(12px);transition:opacity .6s .1s,transform .6s .1s}
 .sec.in .scroll{opacity:1;transform:none}
@@ -322,9 +333,13 @@ form.ask .err{margin:8px 0 0 16px}
 /* the footer on the phone: under the list form, the last thing on the last screen */
 .sfoot{margin-top:28px;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 12px}
 .sfoot a{text-decoration:none}
-.snapdoor{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));font-family:var(--mono);font-size:11px;color:var(--grey2);display:flex;justify-content:space-between;gap:12px}
-.snapdoor a{white-space:nowrap;text-decoration:none}
-.snapdoor b{color:var(--ink);font-weight:400}
+/* the bar on every screen below the first (brief getsurr-site-beta-door, b): two halves, each half the link */
+.snapdoor{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-family:var(--mono);font-size:12px;line-height:1.35}
+.snapdoor a{display:block;padding:13px 20px calc(13px + env(safe-area-inset-bottom));text-decoration:none;background:var(--bg);color:var(--grey2)}
+.snapdoor small{display:block;font-size:10px;letter-spacing:.04em;color:var(--grey)}
+.snapdoor a.yes{background:var(--ink);color:#050505}
+.snapdoor a.yes small{color:#555}
+.snapdoor a:focus-visible{outline-offset:-3px}
 .menu{position:fixed;top:0;left:0;right:0;z-index:9;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 20px 0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:stretch;font-size:10px;letter-spacing:.03em;transform:translateY(-100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .menu.down{transform:none}
 .menu button{font-size:10px;color:var(--grey);padding:0 2px;border-bottom:1px solid transparent;display:flex;align-items:center}
@@ -336,7 +351,9 @@ form.ask .err{margin:8px 0 0 16px}
 .ticks i{width:3px;height:12px;border-radius:2px;background:#2a2a2a;transition:background .3s}
 .ticks i.on{background:var(--ink)}
 .snap-wrap.pre .snapdoor{opacity:0;pointer-events:none}
-.snapdoor{transition:opacity .4s}
+.snapdoor{transition:opacity .4s,visibility 0s}
+/* not on the first screen: the two buttons are there (site.js sets .landing while it shows) */
+.snap-wrap.landing .snapdoor{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
 
 /* ————— the drive's fuse (the band's fifth tile, the phone's drive screen, the drive page) — path and timing from the a3 mockup ————— */
 .fuse{display:block;width:100%;height:auto}
