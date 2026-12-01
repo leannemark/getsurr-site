@@ -774,6 +774,7 @@
   var wrap = $('#snapwrap'), snap = $('#snap'), ssplash = $('#ssplash'), s0 = $('#s0');
   var menu = $('#menu'), menuBtns = $$('#menu button'), downBtn = $('#down'), ticks = $$('#ticks i'), tickBox = $('#ticks');
   var secs = $$('.sec', snap);
+  wrap.classList.add('landing'); /* the door bar waits until the first screen is left (mark() below) */
   function vh() { document.documentElement.style.setProperty('--vh', (innerHeight / 100) + 'px'); }
   vh(); addEventListener('resize', vh);
   function sec(id) { return $('.sec[data-i="' + id + '"]', snap); }
@@ -829,6 +830,7 @@
     ticks.forEach(function (t, i) { t.classList.toggle('on', i === n); });
     tickBox.classList.toggle('on', away);
     onLanding = !away;
+    wrap.classList.toggle('landing', !away);
     menuBtns.forEach(function (b) { b.classList.toggle('on', away && b.dataset.i === el.dataset.i); });
     if (away) showMenu(); else hideMenu();
     if (radio) radio.phone(el.dataset.i === 'nights');
