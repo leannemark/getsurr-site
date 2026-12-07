@@ -5,7 +5,8 @@
         "appIDs": ["2P8M6QR4XZ.com.getsurr.app"],
         "components": [
           { "/": "/open", "comment": "the open surr button in surr's emails" },
-          { "/": "/open/" }
+          { "/": "/open/" },
+          { "/": "/i/*", "comment": "a member's invite link, getsurr.com/i/CODE" }
         ]
       }
     ]
