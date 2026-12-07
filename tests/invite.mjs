@@ -21,7 +21,7 @@ export async function invite() {
     const shown = await page.locator('#inv-text').innerText();
     if (shown !== 'FRIEND1') problems.push(`${name}: code shown as "${shown}"`);
     await page.locator('#inv-code').click();
-    if (!(await page.locator('#inv-done').isVisible())) problems.push(`${name}: no "copied" after tapping the code`);
+    if (!(await page.locator('#inv-done').waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false))) problems.push(`${name}: no "copied" after tapping the code`);
     if (name === 'chromium') {
       const clip = await page.evaluate(() => navigator.clipboard.readText());
       if (clip !== 'FRIEND1') problems.push(`${name}: clipboard is "${clip}" after the code tap`);
