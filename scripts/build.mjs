@@ -15,6 +15,12 @@ const SITE = 'https://getsurr.com';
 // and the reading pages' `download now →` can never point at two different places.
 const APP = (readFileSync(join(root, 'config.js'), 'utf8').match(/APP_URL:\s*'([^']+)'/) || [])[1];
 if (!APP) throw new Error('config.js: APP_URL is missing');
+// the taste test's switch (brief taste-test-opening-day in the app repo): TASTE_TEST_OPEN in config.js. Every page carries both
+// sets of words (.tt-off this week's, .tt-on once open; site.css hides one set) and the build stamps data-tt="open" on every
+// page's <html> while the switch is on, so the right words show from the first paint, with or without JavaScript.
+const TT = (readFileSync(join(root, 'config.js'), 'utf8').match(/TASTE_TEST_OPEN:\s*(true|false)/) || [])[1];
+if (!TT) throw new Error('config.js: TASTE_TEST_OPEN is missing (true or false)');
+const TT_OPEN = TT === 'true';
 
 // made (brief getsurr-site-made in the app repo): made/lines.json is the one file a weekly change edits. the page and the
 // one-page line are written from it. every value is escaped as text; only the backstory's four links are markup, and they live here.
@@ -107,7 +113,7 @@ const DEAL = [
   "For dating, hooking up, making out — or just seeing who's around. Not for networking, selling or bots.",
   'No cis men. No exceptions.',
   "What's here stays here — no screenshots, no outing anyone.",
-  `You need a code. Every member has three. None? <a href="${BASE}list/">We'll email you one</a>.`,
+  `<span class="tt-off">You need a code. Every member has three. None? <a href="${BASE}list/">We'll email you one</a>.</span><span class="tt-on">Free in every city until spring. No code needed until 31 January.</span>`,
   'A real person approves every profile. No fakes, no catfish.',
 ];
 const mail = '<a href="mailto:hello@getsurr.com">hello@getsurr.com</a>';
@@ -239,7 +245,7 @@ write(
   plain(
     'press · surr',
     'press',
-    `<p>surr is a dating app for lesbians, sapphics, trans &amp; nonbinary people, made in Berlin. In the App Store now.</p>
+    `<p>surr is a dating app for lesbians, sapphics, trans &amp; nonbinary people, made in Berlin. <span class="tt-off">In the App Store now.</span><span class="tt-on">Free for anyone, anywhere, until spring.</span></p>
 <p>Founder: Leanne Mark. Write to ${mail} — a person answers.</p>
 <p>Investors: the same address, subject "backstage".</p>`,
     'press',
@@ -249,7 +255,7 @@ write(
 
 // a member's link page (brief taste-test-opening-day, copy E): https://getsurr.com/i/{code}. GitHub Pages cannot serve a path per
 // code, so the address falls through to 404.html, which draws this page when the path is /i/ and a code (3-24 letters and
-// numbers) and is the plain "nothing here" page for everything else. /i/ alone and a bad code go to the first screen. No server
+// numbers, with single dashes inside: a member's code reads SAYLESS-K7Q2MX) and is the plain "nothing here" page for everything else. /i/ alone and a bad code go to the first screen. No server
 // is asked, nothing is stored: the code is read from the address, shown as plain text, and copied on a tap. the app takes the
 // same address when installed (/i/* in .well-known/apple-app-site-association).
 const invite = `<main class="inv" id="inv" hidden>
@@ -274,6 +280,7 @@ const invite = `<main class="inv" id="inv" hidden>
   document.body.className='invite';
   var inv=document.getElementById('inv'); inv.hidden=false;
   document.getElementById('inv-text').textContent=code;
+  if(code.length>9)document.getElementById('inv-code').classList.add('long');
   var t;
   function copy(){
     // a browser that refuses (some in-app browsers) leaves the code on screen and nothing breaks
@@ -369,7 +376,7 @@ const drivePage = readFileSync(join(root, 'drive/index.html'), 'utf8');
 write(
   'drive/allies/index.html',
   drivePage
-    .replace('<html lang="en">', '<html lang="en" data-door="allies">')
+    .replace('<html lang="en"', '<html lang="en" data-door="allies"')
     .replace(/<!-- hidden until the drive is public[^\n]*-->\n<meta name="robots" content="noindex">\n/, '')
     .replace(
       '<meta name="theme-color"',
@@ -407,7 +414,10 @@ const stamp = (dir) => {
     if (e.isDirectory()) { if (!['node_modules', 'tests', '_legal', '.git', 'fonts', 'img'].includes(e.name)) stamp(f); continue; }
     if (!e.name.endsWith('.html')) continue;
     const html = readFileSync(f, 'utf8');
-    const out = html.replace(/((?:src|href)=")([^":?#]+\.(?:js|css))(?:\?v=[0-9a-f]*)?"/g, (m, a, url) => {
+    const out = html.replace(/<html\b[^>]*>/, (tag) => {
+      const t = tag.replace(/ data-tt="open"/g, '');
+      return TT_OPEN ? t.replace(/>$/, ' data-tt="open">') : t;
+    }).replace(/((?:src|href)=")([^":?#]+\.(?:js|css))(?:\?v=[0-9a-f]*)?"/g, (m, a, url) => {
       const file = url.startsWith('/') ? join(root, url) : join(dirname(f), url);
       if (!existsSync(file)) return m;
       return `${a}${url}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8)}"`;

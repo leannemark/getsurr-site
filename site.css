@@ -12,6 +12,8 @@
   --vh:1vh;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg)}
+/* the taste test switch (config.js TASTE_TEST_OPEN, stamped as data-tt="open" on <html> by the build): one set of words shows */
+html:not([data-tt="open"]) .tt-on,html[data-tt="open"] .tt-off{display:none!important}
 body{color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
 a{color:inherit;-webkit-tap-highlight-color:transparent}
@@ -514,6 +516,8 @@ body.invite{display:flex;min-height:100vh;min-height:100dvh}
 .inv-mark{font-size:18px;text-decoration:none;margin-bottom:72px}
 .inv-k{margin:0;color:var(--grey)}
 .inv-code{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;margin:14px 0 14px;padding:6px 8px;font-family:var(--mono);font-size:30px;letter-spacing:.22em;margin-right:-.22em;color:var(--ink);word-break:break-all}
+/* a member's real code is 14 characters (SAYLESS-K7Q2MX): smaller and on one line, still the one large thing */
+.inv-code.long{font-size:21px;letter-spacing:.12em;margin-right:-.12em;white-space:nowrap;word-break:normal}
 .inv-code svg{flex:none;color:var(--grey)}
 .inv-code #inv-done{font-size:11px;letter-spacing:.02em;color:var(--grey2)}
 .inv-code:focus-visible{outline:1px solid var(--grey2);outline-offset:2px}

@@ -19,6 +19,14 @@ window.SURR = {
      the one page's markup, drive/index.html and backpages/index.html carry the same address, so change it there too and run node scripts/build.mjs. */
   APP_URL: 'https://apps.apple.com/app/id6814614529',
 
+  /* the taste test (brief taste-test-opening-day in the app repo). false = this week's words, as the App Store words left them.
+     true = the words once it is open: `on android? leave your email →` in every place that said `outside berlin?`, `Free in every
+     city until spring. No code needed until 31 January.` under the surr heading and on the deal, step 03 `Pick your city`, the list
+     page `On android?` with one line under it, `We'll write when it's ready.` after sending, the seen sheet's code sentence gone,
+     the press line `Free for anyone, anywhere, until spring.` change it, then run node scripts/build.mjs (the build stamps every
+     page). on: the day Apple approves the taste test build, and only once the new terms are on the site. off again: 1 February 2027. */
+  TASTE_TEST_OPEN: false,
+
   /* the radio ("the chip" on nights): SoundCloud's player does the sound, hidden under our chip, and loads only after the play tap.
      RADIO_ON: false = no chip anywhere. RADIO_EMBED_URL: the track's SoundCloud address; empty = no chip.
      RADIO_WAVE: the mix's 600 loudness values, made once with scripts/wave.mjs (the audio itself is never in this repo).
