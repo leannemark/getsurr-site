@@ -144,6 +144,11 @@ export async function deskList() {
         await page.waitForSelector('.ap');
         handles = await texts(page, '.ap strong');
         check(ename, 'later → back on the list, row still there', handles.length === 4 && handles.includes('@person3'), handles.join(' '));
+        await page.click('.ap >> text=@person5');
+        await page.waitForSelector('text=later');
+        await page.click('.bar a.back');
+        await page.waitForSelector('.ap');
+        check(ename, '‹ applications → back on the list', (await texts(page, '.ap strong')).length === 4);
         await page.close();
       }
       // DK-4: decided by someone else while the list was open.

@@ -633,7 +633,11 @@
     return run.single || run.list ? '' : (run.pos + 1) + ' of ' + run.queue.length;
   }
   function itemBar() {
-    return h('div', { class: 'bar' }, h('a', { class: 'back', href: '#', text: '‹ the desk' }), h('span', { text: counter() }));
+    // Opened from the list, the way back is the list (where it was).
+    var back = run.list
+      ? h('a', { class: 'back', href: '#applications', text: '‹ applications', onclick: function (e) { e.preventDefault(); applicationsList(true); } })
+      : h('a', { class: 'back', href: '#', text: '‹ the desk' });
+    return h('div', { class: 'bar' }, back, h('span', { text: counter() }));
   }
   function later() {
     return run.single ? null : h('button', { class: 'link', type: 'button', text: 'later', onclick: advance });
