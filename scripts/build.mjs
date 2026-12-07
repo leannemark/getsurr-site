@@ -247,7 +247,63 @@ write(
   ),
 );
 
-write('404.html', plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', ''));
+// a member's link page (brief taste-test-opening-day, copy E): https://getsurr.com/i/{code}. GitHub Pages cannot serve a path per
+// code, so the address falls through to 404.html, which draws this page when the path is /i/ and a code (3-24 letters and
+// numbers) and is the plain "nothing here" page for everything else. /i/ alone and a bad code go to the first screen. No server
+// is asked, nothing is stored: the code is read from the address, shown as plain text, and copied on a tap. the app takes the
+// same address when installed (/i/* in .well-known/apple-app-site-association).
+const invite = `<main class="inv" id="inv" hidden>
+<a class="big inv-mark" href="${BASE}">surr</a>
+<p class="mono inv-k">you're invited</p>
+<button class="inv-code" id="inv-code" type="button" aria-label="copy your code"><span id="inv-text"></span><svg id="inv-ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 3.5v-.2A1.3 1.3 0 0 0 9.2 2H3.3A1.3 1.3 0 0 0 2 3.3v5.9A1.3 1.3 0 0 0 3.3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="inv-done" hidden>copied</span></button>
+<p class="mono inv-k">use this code in the app to skip to the front.</p>
+<a class="inv-go" id="inv-go" href="${APP}">download surr →</a>
+<p class="mono inv-s">your code is copied when you tap.</p>
+</main>
+<script>
+(function(){
+  var m=location.pathname.match(/^[/]i[/]([^/]*)[/]?$/);
+  if(!m)return;
+  var code=''; try{code=decodeURIComponent(m[1]);}catch(e){}
+  if(!/^[A-Za-z0-9]{3,24}$/.test(code)){location.replace('/');return;}
+  code=code.toUpperCase();
+  var plain=document.querySelector('.plain'); if(plain)plain.hidden=true;
+  var ga=document.querySelector('.getapp'); if(ga)ga.hidden=true;
+  document.title='surr';
+  var r=document.createElement('meta'); r.name='robots'; r.content='noindex'; document.head.appendChild(r);
+  document.body.className='invite';
+  var inv=document.getElementById('inv'); inv.hidden=false;
+  document.getElementById('inv-text').textContent=code;
+  var t;
+  function copy(){
+    // a browser that refuses (some in-app browsers) leaves the code on screen and nothing breaks
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(code).then(function(){return true;},function(){return fallback();});
+    }catch(e){}
+    return Promise.resolve(fallback());
+  }
+  function fallback(){
+    try{
+      var a=document.createElement('textarea'); a.value=code; a.setAttribute('readonly',''); a.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(a); a.select(); a.setSelectionRange(0,code.length);
+      var ok=document.execCommand('copy'); document.body.removeChild(a); return ok;
+    }catch(e){return false;}
+  }
+  function mark(ok){
+    if(!ok)return;
+    document.getElementById('inv-ic').style.display='none'; var d=document.getElementById('inv-done'); d.hidden=false;
+    clearTimeout(t); t=setTimeout(function(){d.hidden=true;document.getElementById('inv-ic').style.display='';},2000);
+  }
+  document.getElementById('inv-code').addEventListener('click',function(){copy().then(mark);});
+  document.getElementById('inv-go').addEventListener('click',function(e){
+    e.preventDefault(); var href=this.href, gone=false;
+    function go(){if(!gone){gone=true;location.href=href;}}
+    copy().then(function(ok){mark(ok);go();}); setTimeout(go,600);
+  });
+})();
+</script>`;
+write('404.html', plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', '').replace('</body>', `${invite}\n</body>`));
+write('i/index.html', `<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>surr</title><meta http-equiv="refresh" content="0; url=${BASE}"><script>location.replace(${JSON.stringify(BASE)});</script></head><body></body></html>\n`);
 
 // open surr (brief email-opens-the-app in the app repo): the `open surr →` button in surr's emails links
 // https://getsurr.com/open. on an iphone with surr installed the app takes that link (it is the only address the app

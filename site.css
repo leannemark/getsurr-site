@@ -506,3 +506,17 @@ form.contact input:focus,form.contact textarea:focus{outline:none;border-bottom-
 form.contact .go{align-self:flex-start;margin-top:10px;color:var(--ink);background:none;cursor:pointer;font-size:13px;padding:10px 16px}
 form.contact .err{margin:4px 0 0}
 .plain main p.done{color:var(--ink);margin:6px 0 22px}
+
+/* a member's link page (404.html draws it for /i/{code}): a narrow centred column on black, the code the only large thing, one white pill */
+body.invite{display:flex;min-height:100vh;min-height:100dvh}
+.inv{margin:auto;width:100%;max-width:20rem;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+.inv[hidden]{display:none}
+.inv-mark{font-size:18px;text-decoration:none;margin-bottom:72px}
+.inv-k{margin:0;color:var(--grey)}
+.inv-code{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;margin:14px 0 14px;padding:6px 8px;font-family:var(--mono);font-size:30px;letter-spacing:.22em;margin-right:-.22em;color:var(--ink);word-break:break-all}
+.inv-code svg{flex:none;color:var(--grey)}
+.inv-code #inv-done{font-size:11px;letter-spacing:.02em;color:var(--grey2)}
+.inv-code:focus-visible{outline:1px solid var(--grey2);outline-offset:2px}
+.inv-go{margin-top:44px;display:inline-block;height:44px;line-height:44px;padding:0 26px;border-radius:999px;background:var(--ink);color:#050505;font-family:var(--mono);font-size:12px;text-decoration:none}
+.inv-go:hover,.inv-go:active{background:#fff}
+.inv-s{margin:14px 0 0;font-size:10px;color:var(--grey)}
