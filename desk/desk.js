@@ -540,6 +540,7 @@
 
   // pile: 'applications' | 'reports' | 'list' | 'feedback'. queue: ids (for
   // feedback, items: a take-down with its words, or a note's id). pos: where we are.
+  // single: one deep-linked item; list: one applicant opened from the list.
   var run = null;
 
   function openPile(pile) {
@@ -558,11 +559,62 @@
     run = { pile: pile, queue: [id], pos: 0, single: true };
     next();
   }
+
+  /* ---------- applications, as a list ---------- */
+
+  // Everyone waiting, in two groups: a member's code first (with who brought
+  // her), everyone else under; oldest first in each. A row opens her as one
+  // item; a decision or `later` comes back here, to where the list was.
+  var listY = 0;
+  function applicationsList(keepPlace) {
+    var my = ++gen;
+    desk('application_list').then(function (rows) {
+      if (my !== gen) return;
+      rows = rows || [];
+      if (!rows.length) {
+        show(h('div', { class: 'bar' }, h('a', { class: 'back', href: '#', text: '‹ the desk' }), h('span', { text: TITLES.applications })),
+          h('p', { class: 'line', text: COPY.empty }),
+          h('div', { class: 'acts left' }, h('a', { class: 'link', href: '#', text: '‹ the desk' })));
+        return;
+      }
+      function oldest(a, b) { return new Date(a.applied_at).getTime() - new Date(b.applied_at).getTime(); }
+      var friends = rows.filter(function (r) { return r.from_handle; }).sort(oldest);
+      var others = rows.filter(function (r) { return !r.from_handle; }).sort(oldest);
+      function row(r) {
+        var src = safeImg(r.selfie_url);
+        var place = [r.age, r.city].filter(function (x) { return x !== null && x !== undefined && x !== ''; }).join(' · ');
+        return h('button', { class: 'ap', type: 'button', onclick: function () { openFromList(r.id); } },
+          src ? h('img', { class: 'face', src: src, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { class: 'face none' }),
+          h('span', { class: 't' }, h('strong', { text: '@' + r.handle }), place ? h('span', { text: place }) : null),
+          h('span', { class: 'r' + (r.from_handle ? ' from' : ''), text: r.from_handle ? 'from @' + r.from_handle : since(r.applied_at) }));
+      }
+      function group(label, list) {
+        return list.length ? [h('div', { class: 'group', text: label + ' · ' + list.length }), list.map(row)] : null;
+      }
+      show(h('div', { class: 'bar' },
+          h('span', null, h('a', { class: 'back', href: '#', 'aria-label': 'the desk', text: '‹ ' }), h('span', { class: 'name', text: TITLES.applications })),
+          h('span', { text: rows.length + ' waiting' })),
+        group('from a member', friends),
+        group('everyone else', others));
+      if (keepPlace && listY) window.scrollTo(0, listY);
+    }).catch(function (err) {
+      if (my !== gen || guard(err)) return;
+      // A server from before the list: the pile one at a time, as it was.
+      if (err && err.message === 'bad_request') { openPile('applications'); return; }
+      failed(function () { applicationsList(keepPlace); });
+    });
+  }
+  function openFromList(id) {
+    listY = window.scrollY || 0;
+    run = { pile: 'applications', queue: [id], pos: 0, single: false, list: true };
+    next();
+  }
   // After an action or `later`: the next one; after a deep-linked item, the
   // rest of its pile.
   function advance() {
     Array.prototype.forEach.call(app.querySelectorAll('button'), function (b) { b.disabled = true; });
     if (run.single) { location.hash = run.pile; return; }
+    if (run.list) { applicationsList(true); return; }
     run.pos += 1;
     next();
   }
@@ -578,7 +630,7 @@
     ({ applications: application, reports: report, list: person, feedback: feedbackItem, back_pages: backPagesItem })[run.pile](id);
   }
   function counter() {
-    return run.single ? '' : (run.pos + 1) + ' of ' + run.queue.length;
+    return run.single || run.list ? '' : (run.pos + 1) + ' of ' + run.queue.length;
   }
   function itemBar() {
     return h('div', { class: 'bar' }, h('a', { class: 'back', href: '#', text: '‹ the desk' }), h('span', { text: counter() }));
@@ -1032,7 +1084,8 @@
     var hash = location.hash;
     var m = DEEP.exec(hash);
     if (m) openOne(m[1] + 's', m[2]);
-    else if (/^#(applications|reports|list|feedback)$/.test(hash)) openPile(hash.slice(1));
+    else if (hash === '#applications') applicationsList(false);
+    else if (/^#(reports|list|feedback)$/.test(hash)) openPile(hash.slice(1));
     else if (hash === '#quotes') quotesView();
     else if (hash === '#history') historyView();
     else if (hash === '#cities') citiesView();
