@@ -173,6 +173,7 @@ form.list .phone button[aria-pressed=true]{border-color:var(--ink);color:var(--i
 .go:disabled{opacity:.6;cursor:default}
 .err{flex-basis:100%;font-family:var(--mono);font-size:11px;color:var(--grey2)}
 .done{margin-top:14px;color:var(--ink);font-size:14px}
+.acc .rows li.done{margin:0}
 form.ask{margin:0 0 12px}
 form.ask .cap{display:flex;align-items:center;gap:12px;border:1px solid #333;border-radius:999px;padding:6px 6px 6px 16px}
 form.ask .cap:focus-within{border-color:var(--grey2)}
@@ -419,7 +420,7 @@ form.ask .err{margin:8px 0 0 16px}
   body:has(.contact :focus) .getapp{visibility:hidden}
 }
 @media (min-width:721px){
-  .getapp{left:24px;bottom:20px;font-size:11px;color:var(--ink)}
+  .getapp{left:24px;bottom:20px;font-size:11px;color:var(--ink);background:var(--bg);padding:4px 8px;margin:-4px -8px;border-radius:4px}
   .getapp:hover{text-decoration:underline;text-underline-offset:3px}
   .plain{padding-bottom:72px}
 }

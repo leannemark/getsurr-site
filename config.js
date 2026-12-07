@@ -16,7 +16,7 @@ window.SURR = {
 
   /* surr's App Store page: every download link on the site (the doors, `download surr →`, the pill in `how to get it`, the reading
      pages' `download now →`, which scripts/build.mjs reads from here). no country in it, so it opens each person's own store.
-     the one page's markup carries the same address, so change it there too and run node scripts/build.mjs. */
+     the one page's markup, drive/index.html and backpages/index.html carry the same address, so change it there too and run node scripts/build.mjs. */
   APP_URL: 'https://apps.apple.com/app/id6814614529',
 
   /* the radio ("the chip" on nights): SoundCloud's player does the sound, hidden under our chip, and loads only after the play tap.
