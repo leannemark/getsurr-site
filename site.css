@@ -96,7 +96,7 @@ body.is-desk{overflow:hidden}
 .acc .dealdoor a.ghost:hover{border-color:var(--ink)}
 .acc .lead{margin:0 0 10px;font-size:13px}
 .acc a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--grey)}
-/* the beta steps (brief getsurr-site-beta-steps, mock-up "a"): thin rows, a small pill at the end of each download's row (the whole
+/* the steps of `how to get it` (brief getsurr-site-beta-steps, mock-up "a"; three steps since berlin-app-store-words): thin rows, a small pill at the end of the download's row (the whole
    row is the link), a red dot on the step she is at. site.js ticks 01 once it was tapped in this tab (sessionStorage surr-tf). */
 .acc .bh{margin:2px 0 12px;color:var(--ink)}
 .acc ol.rows{display:block;margin:0 0 12px;gap:0;font-size:14px;color:var(--ink);border-bottom:1px solid var(--line)}
@@ -182,7 +182,6 @@ form.ask input:focus-visible{outline:none}
 form.ask .dot{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
 form.ask .dot:disabled{opacity:.6;cursor:default}
 form.ask .err{margin:8px 0 0 16px}
-.beta .done{margin:0 0 12px}
 
 /* the radio: "the chip" (brief getsurr-site-radio-chip; sizes, easing and timings from the mockup
    sap-business/inspo/website-radio-chip-2026-10-21.html). a black capsule: the light, the display window with the mix's own wave,
@@ -292,7 +291,7 @@ form.ask .err{margin:8px 0 0 16px}
 @keyframes arrive{from{opacity:0;transform:translateY(24px)}}
 .land{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .land .big{font-size:56px}
-/* the door on the first screen (brief getsurr-site-beta-door, a): the beta is open, the code and the list */
+/* the door on the first screen (brief getsurr-site-beta-door, a; words from berlin-app-store-words): in the app store now, the App Store and the list */
 .ldoor{margin-top:54px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .lopen{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--grey2);display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .lopen i{width:6px;height:6px;border-radius:50%;background:var(--red);flex:none}
@@ -311,11 +310,11 @@ form.ask .err{margin:8px 0 0 16px}
 .sec .bg .credit{left:auto;right:12px;bottom:6px;text-align:right;z-index:3}
 .sec .word{position:absolute;left:20px;right:20px;bottom:56%;font-size:32px;z-index:2;line-height:1}
 .sec.surr .word{font-size:28px}
-/* the phone, while the beta steps are open: no slogan, the surr mark small at the top left, the steps start high (site.js sets .beta-open) */
-.sec.surr.beta-open .word{display:none}
-.sec.surr.beta-open .bg{height:auto;justify-content:flex-start;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 22px) 20px 6px}
-.sec.surr.beta-open .bg::after{display:none}
-.sec.surr.beta-open .bg .mark{font-size:30px;line-height:1;color:var(--grey2)}
+/* the phone, while `how to get it` is open: no slogan, the surr mark small at the top left, the steps start high (site.js sets .get-open) */
+.sec.surr.get-open .word{display:none}
+.sec.surr.get-open .bg{height:auto;justify-content:flex-start;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 22px) 20px 6px}
+.sec.surr.get-open .bg::after{display:none}
+.sec.surr.get-open .bg .mark{font-size:30px;line-height:1;color:var(--grey2)}
 .sec .scrollwrap{flex:1;min-height:0;margin-bottom:calc(64px + env(safe-area-inset-bottom))}
 .sec .scrollwrap .more{right:20px;bottom:6px}
 .sec .scroll{padding:8px 20px 28px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(12px);transition:opacity .6s .1s,transform .6s .1s}
@@ -408,6 +407,22 @@ form.ask .err{margin:8px 0 0 16px}
 .plain ol b{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--grey);padding-top:3px}
 .plain footer{margin-top:48px;font-family:var(--mono);font-size:10px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 12px}
 .plain footer a{text-decoration:none}.plain footer a:hover,.plain footer a[aria-current]{color:var(--ink)}
+/* every reading page's one door (brief berlin-app-store-words): `download now →` to the App Store, fixed bottom left. on the phone
+   the first screen's white button, smaller; on the laptop the one page's corner text. the page keeps room under its footer so the
+   last line and the footer links scroll clear of it. */
+.getapp{position:fixed;z-index:10;text-decoration:none;font-family:var(--mono);white-space:nowrap}
+@media (max-width:720px){
+  .getapp{left:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:40px;line-height:40px;padding:0 18px;border-radius:999px;font-size:12px;background:var(--ink);color:#050505}
+  .getapp:hover,.getapp:active{background:#fff}
+  .plain{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  /* typing in the support form: the pill steps aside so it never sits on the fields or on Send */
+  body:has(.contact :focus) .getapp{visibility:hidden}
+}
+@media (min-width:721px){
+  .getapp{left:24px;bottom:20px;font-size:11px;color:var(--ink)}
+  .getapp:hover{text-decoration:underline;text-underline-offset:3px}
+  .plain{padding-bottom:72px}
+}
 
 /* ————— "seen, not tracked" as a sheet over the one page (site.js opens it from the map text's link).
    on the phone it rises from the bottom, with a grab bar and a swipe down to dismiss; on the desk it sits in the middle.

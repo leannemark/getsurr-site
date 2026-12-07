@@ -216,7 +216,7 @@ select.field:invalid,select.field.empty{color:var(--grey)}
 .pay .sum span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pay .sum button{white-space:nowrap;padding:8px 0 8px 8px;margin:-8px 0}
 .link{padding:8px 0;margin:-8px 0}
-.drivepage .dtop .home,.drivepage .snapdoor a{padding:8px 0;margin:-8px 0}
+.drivepage .dtop .home{padding:8px 0;margin:-8px 0}
 .drivepage .sfoot a{padding:6px 0}
 .dphone.paying .dticks{display:none}
 @media (max-width:720px){

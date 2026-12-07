@@ -1,8 +1,8 @@
 // Builds the pages that are copies or plain pages.
 // The one page is index.html — edit that, then run: node scripts/build.mjs
-// It writes: the deep-link copies (rings, map, nights, list, beta), the plain pages (deal, made, press, support, seen, 404, open),
+// It writes: the deep-link copies (rings, map, nights, list, get), the plain pages (deal, made, press, support, seen, 404, open),
 // the legal pages (privacy, imprint — their text comes word for word from _legal/, which the site never serves),
-// and the forwarding pages under preview/ that send the old hidden addresses to the live ones.
+// and the forwarding pages: preview/ (the old hidden addresses), beta/ and preview/beta/ (to /get/).
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -11,6 +11,10 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = '/';
 const SITE = 'https://getsurr.com';
+// surr's App Store page (brief berlin-app-store-words in the app repo): read from config.js (APP_URL), so the one page's links
+// and the reading pages' `download now →` can never point at two different places.
+const APP = (readFileSync(join(root, 'config.js'), 'utf8').match(/APP_URL:\s*'([^']+)'/) || [])[1];
+if (!APP) throw new Error('config.js: APP_URL is missing');
 
 // made (brief getsurr-site-made in the app repo): made/lines.json is the one file a weekly change edits. the page and the
 // one-page line are written from it. every value is escaped as text; only the backstory's four links are markup, and they live here.
@@ -87,7 +91,7 @@ const branches = {
   map: 'map · surr',
   nights: 'nights · surr',
   list: 'the list · surr',
-  beta: 'surr',
+  get: 'surr',
 };
 for (const [slug, title] of Object.entries(branches)) {
   write(
@@ -103,7 +107,7 @@ const DEAL = [
   "For dating, hooking up, making out — or just seeing who's around. Not for networking, selling or bots.",
   'No cis men. No exceptions.',
   "What's here stays here — no screenshots, no outing anyone.",
-  `Invite only for now. No code? <a href="${BASE}list/">Join the list</a>.`,
+  `You need a code. Every member has three. None? <a href="${BASE}list/">We'll email you one</a>.`,
   'A real person approves every profile. No fakes, no catfish.',
 ];
 const mail = '<a href="mailto:hello@getsurr.com">hello@getsurr.com</a>';
@@ -147,6 +151,9 @@ const closeWord = `<a class="x" href="${BASE}" data-back>close</a>`;
 const closeScript = `<script>document.querySelector('[data-back]').addEventListener('click',function(e){if(document.referrer.indexOf(location.origin+'/')===0&&history.length>1){e.preventDefault();history.back();}});</script>
 `;
 
+// every reading page's one door (brief berlin-app-store-words): fixed bottom left, styled by .getapp in site.css
+const getApp = `<a class="getapp" href="${APP}" target="_blank" rel="noopener">download now →</a>`;
+
 const plain = (title, h1, body, here, path, close) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -170,6 +177,7 @@ ${h1 ? `<h1>${h1}</h1>\n` : ''}${body}
 </main>
 <footer>${footer(here)}</footer>
 </div>
+${getApp}
 ${close ? closeScript : ''}</body>
 </html>
 `;
@@ -231,7 +239,7 @@ write(
   plain(
     'press · surr',
     'press',
-    `<p>surr is a dating app for lesbians, sapphics, trans &amp; nonbinary people, made in Berlin. Invite only for now.</p>
+    `<p>surr is a dating app for lesbians, sapphics, trans &amp; nonbinary people, made in Berlin. In the App Store now.</p>
 <p>Founder: Leanne Mark. Write to ${mail} — a person answers.</p>
 <p>Investors: the same address, subject "backstage".</p>`,
     'press',
@@ -252,7 +260,7 @@ write(
     'open surr',
     `<p><a class="go" href="surr://">open surr →</a></p>
 <p>if the button doesn't open the app, open surr from your home screen.</p>
-<p>no app yet? <a href="${BASE}beta/">get it here →</a></p>`,
+<p>no app yet? <a href="${APP}" target="_blank" rel="noopener">get it here →</a></p>`,
     '',
     'open/',
   ).replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"'),
@@ -270,7 +278,7 @@ const TERMS_INTRO = "the short version: be 18+, be who you say you are, treat pe
 const TERMS = [
   ["what surr is", "surr is a dating app for lesbians, sapphics, and trans and nonbinary people. we make the space; you bring the people and the conversations. we don’t write what’s posted here and we don’t control what people say to each other. we do check that every account belongs to a real person before it goes live, and we read every report. you’re responsible for how you treat people and what you share."],
   ["who it’s for", "adults only. by using surr you confirm you are 18 or older, and that anyone in the photos you share is too. surr is for lesbians, sapphics, and trans and nonbinary people. cis men aren’t welcome here. self-id is the only id that counts: we don’t police anyone’s gender, and trans women are women. if we believe an account doesn’t belong here, we can remove it."],
-  ["getting in", "every signup is an application. a real person looks at your photos and a live selfie before your account goes live. you need an invite code to apply. a code never skips the check. we can decline an application, and we don’t have to say why. your selfie is deleted once it has been reviewed, and after 14 days at the latest if it never was. surr is in beta in berlin: you can apply while visiting; outside the beta area you won’t appear to other people and they won’t appear to you, but your existing chats keep working."],
+  ["getting in", "every signup is an application. a real person looks at your photos and a live selfie before your account goes live. you need an invite code to apply. a code never skips the check. we can decline an application, and we don’t have to say why. your selfie is deleted once it has been reviewed, and after 14 days at the latest if it never was. surr is open in berlin first: you can apply while visiting; outside that area you won’t appear to other people and they won’t appear to you, but your existing chats keep working."],
   ["your account", "one account per person, and it’s yours: don’t share it, sell it or hand it over. keep your login secure; what happens through your account is on you. the details you give us must be true. your date of birth can’t be changed after signup. we can ask you to verify again if something looks off."],
   ["what you share", "you own your photos, your words and everything else you post. so that surr works, you give us permission to store it, show it to other people on surr in line with your settings, and move it through our systems. that permission ends when you delete the content or your account, except where a copy is needed to handle a report, comply with the law, or keep our systems running for a short while afterwards. by posting, you confirm you have the right to share it, that everyone in it consented, and that it’s legal. your photos are you: recent, recognisable, yours. the photos you apply with are checked before your account goes live. photos you add later show straight away, and any photo can be reported and taken down. the rules: you’re in every photo, face clear in the first. no one under 18 anywhere in a photo, yours included. no nudity and no sex acts: underwear’s fine, nothing you’d have to blur. no one else’s face in your first photo. no screenshots, weapons or hate symbols. no phone numbers or handles in the image. no ai faces. a photo that breaks these comes down; a pattern loses the account. we don’t sell what you share and we don’t use it for advertising."],
   ["what’s not allowed", "the community guidelines are part of these terms. we have no tolerance for objectionable content or abusive people. in short: nothing involving anyone under 18 (we report this). nothing non-consensual and nothing illegal. no harassment, threats, hate or bigotry. no impersonation, fake profiles, stolen photos or bots. no selling: no promo, sugar arrangements, advertising, mlm or spam. don’t take anyone off surr: no screenshotting to out, mock or expose someone, no copying profiles, messages or identities elsewhere. no scraping, automation, reverse engineering, or attempts to get around the gate. if something crosses a line, we can remove the content, freeze the account, or remove it, with or without warning."],
@@ -279,7 +287,7 @@ const TERMS = [
   ["safety and enforcement", "you can report, block and unmatch anyone from their profile, your chats or the feed. blocking is silent and permanent unless you undo it. every report is read by a person. we can freeze or remove accounts that break these terms or the guidelines, and we can limit what new accounts can do for their first days. an account invited by someone who keeps inviting bad actors can lose its invite privileges. if you think we got a decision about your account wrong, write to hello@getsurr.com and we’ll look again."],
   ["your data", "how we handle your data is set out in the privacy policy, which is part of these terms. the short version: we collect what the app needs, we keep it in the eu, we don’t sell it, and you can delete your account and its data from your settings at any time. the newsletter is separate and opt-in; switch it off in your settings or from any email."],
   ["it’s free", "surr has no paid tier and nothing to buy. if that ever changes we’ll tell you in the app before it does, and nothing you already have will be put behind a payment without your agreement."],
-  ["our role", "we run the platform and we do our best. surr is in beta: things will change, break, and sometimes go away. we don’t promise that the app will always be available, that it will work exactly as expected, or that you’ll meet anyone."],
+  ["our role", "we run the platform and we do our best. surr is new: things will change, break, and sometimes go away. we don’t promise that the app will always be available, that it will work exactly as expected, or that you’ll meet anyone."],
   ["liability", "we’re not responsible for what other people on surr do or say, for what happens between people who meet through surr, or for how you choose to use it. as far as the law allows, we’re not liable for indirect losses. nothing here limits liability for intent or gross negligence, for harm to life, body or health, or for anything that can’t be limited under the law where you live. if your local consumer law gives you more rights than these terms, those rights still apply."],
   ["ending things", "you can delete your account at any time from your settings. that removes your profile and content from surr; some records are kept for as long as the law requires or a report needs. we can end your account for breaking these terms or the guidelines, for keeping surr safe, or if we stop running the service. where we can, we’ll tell you why."],
   ["changes", "we’ll update these terms as surr grows. when we make a meaningful change we’ll tell you in the app or by email before it takes effect. if you keep using surr after that, you accept the new terms. if you don’t, delete your account."],
@@ -326,8 +334,10 @@ const forward = (to) => `<!DOCTYPE html>
 <body style="background:#050505;color:#E8E8E8;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:24px"><a href="${to}" style="color:inherit">surr →</a></body>
 </html>
 `;
-const moved = ['', ...Object.keys(branches), 'drive', 'deal', 'press', 'support'];
+const moved = ['', ...Object.keys(branches).filter((k) => k !== 'get'), 'drive', 'deal', 'press', 'support'];
 for (const slug of moved) write(`preview/${slug ? slug + '/' : ''}index.html`, forward(`${BASE}${slug ? slug + '/' : ''}`));
+// the old address of the getting-in part: /beta/ (links, emails, printed flyers) and /preview/beta/ land on /get/
+for (const f of ['beta/index.html', 'preview/beta/index.html']) write(f, forward(`${BASE}get/`));
 
 // the guidelines are the deal: the welcome email links /guidelines
 write('guidelines/index.html', forward(`${BASE}deal/`));
@@ -351,4 +361,4 @@ const stamp = (dir) => {
 };
 stamp(root);
 
-console.log(`built: ${Object.keys(branches).length} deep-link copies, deal, support, seen, press, 404, open, privacy, imprint, terms, the allies door, ${moved.length} forwarding pages, guidelines`);
+console.log(`built: ${Object.keys(branches).length} deep-link copies, deal, support, seen, press, 404, open, privacy, imprint, terms, the allies door, ${moved.length + 2} forwarding pages, guidelines`);

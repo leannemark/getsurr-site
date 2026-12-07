@@ -1,5 +1,5 @@
 /* the site's settings — the only file to change for the everyday switches.
-   SUPABASE_*: the project the TestFlight build talks to (staging until the production switch).
+   SUPABASE_*: the project the app talks to (production).
    The key is the public (publishable) one the app itself ships with — never a service key. */
 window.SURR = {
   BASE: '/',
@@ -14,8 +14,10 @@ window.SURR = {
     KEY: 'sb_publishable_Fqr-XXQVymA7AFwVqtqhDA_C_-6VlzY',
   },
 
-  /* the public TestFlight link for the beta steps (02, its `download →` pill). empty = the email box shows in place of the steps. */
-  APP_URL: 'https://testflight.apple.com/join/U5TSYwqy',
+  /* surr's App Store page: every download link on the site (the doors, `download surr →`, the pill in `how to get it`, the reading
+     pages' `download now →`, which scripts/build.mjs reads from here). no country in it, so it opens each person's own store.
+     the one page's markup carries the same address, so change it there too and run node scripts/build.mjs. */
+  APP_URL: 'https://apps.apple.com/app/id6814614529',
 
   /* the radio ("the chip" on nights): SoundCloud's player does the sound, hidden under our chip, and loads only after the play tap.
      RADIO_ON: false = no chip anywhere. RADIO_EMBED_URL: the track's SoundCloud address; empty = no chip.
@@ -29,14 +31,8 @@ window.SURR = {
   RADIO_ARTIST_URL: 'https://www.instagram.com/mobilegirl/',
   RADIO_MOOD: 'persuadable',
 
-  /* the next-night line in the nights box. null = no line. switch off the morning after. */
-  NEXT_NIGHT: {
-    city: 'berlin',
-    date: 'sun 29 nov',
-    name: 'tetas locas',
-    link: 'https://www.instagram.com/tetas__locas/',
-    offer: 'a surr offer awaits you upon entry',
-  },
+  /* the next-night line in the nights box: { city, date, name, link, offer } (offer optional). null = no line. switch off the morning after. */
+  NEXT_NIGHT: null,
 
   /* the drive (getsurr.com/drive/). the prices themselves live in drive/drive.js; everything here can change without a build.
      ON: false = the band's fifth tile stays the list with the curtain, no phone screen, and the drive page carries noindex.

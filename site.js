@@ -20,12 +20,12 @@
   var TITLES = { surr: 'surr', rings: 'mood rings · surr', map: 'map · surr', nights: 'nights · surr', drive: 'the drive · surr', list: 'the list · surr' };
   var SLUGS = { rings: 'rings/', map: 'map/', nights: 'nights/', list: 'list/' };
 
-  /* which branch the address asks for: '' | rings | map | nights | list | beta */
+  /* which branch the address asks for: '' | rings | map | nights | list | get (/get/ opens surr with `how to get it` open; /beta/ forwards there) */
   function route() {
     var p = location.pathname;
     if (p.indexOf(BASE) !== 0) return '';
     p = p.slice(BASE.length).replace(/(^|\/)index\.html$/, '').replace(/\/$/, '');
-    return ['rings', 'map', 'nights', 'list', 'beta'].indexOf(p) >= 0 ? p : '';
+    return ['rings', 'map', 'nights', 'list', 'get'].indexOf(p) >= 0 ? p : '';
   }
   var START = route();
 
@@ -60,12 +60,12 @@
       (N.offer ? '<div class="mono offer">' + N.offer + '</div>' : '');
   });
 
-  /* ————— shared: the beta steps' 02 (`install →`) goes to the public TestFlight link ————— */
+  /* ————— shared: every App Store link (the doors, the pills, `download surr →`) takes APP_URL from config.js; the markup carries the same address, so it works without JavaScript ————— */
   $$('[data-app]').forEach(function (a) {
-    if (C.APP_URL) { a.href = C.APP_URL; a.hidden = false; }
+    if (C.APP_URL) a.href = C.APP_URL;
   });
 
-  /* ————— shared: the beta steps remember a tap on 01 for this tab only (sessionStorage `surr-tf`; the site keeps no cookies and no
+  /* ————— shared: the steps of `how to get it` remember a tap on 01 for this tab only (sessionStorage `surr-tf`; the site keeps no cookies and no
      localStorage). then 01 is ticked and grey, the dot and the white pill move to 02. a browser that refuses storage stays in the
      first state. coming back from the App Store does not reload the page, so the state is applied on pageshow and visibilitychange too. */
   var tf = {
@@ -84,58 +84,6 @@
   tfApply();
   addEventListener('pageshow', tfApply);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tfApply(); });
-
-  /* ————— shared: the beta part — until APP_URL is set, one email box in place of the steps ————— */
-  $$('[data-ask]').forEach(function (ask) {
-    var steps = ask.parentNode.querySelector('[data-steps]');
-    if (C.APP_URL) { ask.remove(); return; }
-    if (steps) steps.remove();
-    ask.hidden = false;
-  });
-  var askN = 0;
-  $$('[data-ask-form]').forEach(function (slot) {
-    var n = ++askN;
-    var wrap = document.createElement('div');
-    wrap.innerHTML =
-      '<form class="ask" novalidate><div class="cap">' +
-      '<label class="sr" for="ab' + n + '">email</label><input id="ab' + n + '" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="email">' +
-      '<button class="dot" type="submit" aria-label="tell me">→</button></div>' +
-      '<div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
-      '<p class="err" role="status" aria-live="polite" hidden></p></form>';
-    var form = wrap.firstChild, btn = $('button', form), err = $('.err', form);
-    slot.replaceWith(form);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (btn.disabled) return;
-      var email = form.email.value.trim().toLowerCase(), hp = form.website.value;
-      btn.disabled = true; err.hidden = true;
-      fetch(C.SUPABASE_URL + '/rest/v1/rpc/ask_beta_link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: C.SUPABASE_ANON_KEY },
-        body: JSON.stringify(hp ? { p_email: email, p_hp: hp } : { p_email: email }),
-        credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: patience()
-      }).then(function (r) {
-        if (r.ok) return null;
-        return r.json().catch(function () { return {}; }).then(function (j) { return j || {}; });
-      }).then(function (j) {
-        if (!j) {
-          var ok = document.createElement('p');
-          ok.className = 'done'; ok.setAttribute('role', 'status');
-          ok.textContent = "Got it. We'll email you when it's live.";
-          form.replaceWith(ok);
-          return;
-        }
-        /* the function's own refusal ("that's not an email") comes back as it is, with a capital */
-        var m = j.code === '22023' && j.message ? j.message : '';
-        fail(m ? m.charAt(0).toUpperCase() + m.slice(1) : "That didn't go through. Try again in a moment.");
-      }).catch(function () { fail("That didn't go through. Try again in a moment."); });
-    });
-    function fail(msg) {
-      btn.disabled = false;
-      err.textContent = msg; err.hidden = false;
-      hintAll();
-    }
-  });
 
   /* ————— shared: the list form ————— */
   /* both forms carry a bot trap (.hp, name="website"): people never see or reach it. Only a robot fills it; its value goes as p_hp and the server answers "done" and writes nothing. Sent only when filled, so a person's call is exactly as before. */
@@ -180,7 +128,8 @@
         if (!j) {
           var ok = document.createElement('p');
           ok.className = 'done'; ok.setAttribute('role', 'status');
-          ok.textContent = "We'll email you a code when there's room. Speed things up by asking around, every member has three.";
+          /* Berlin is decided by the typed city: trimmed, any capitals, exactly `berlin` */
+          ok.textContent = city.toLowerCase() === 'berlin' ? "We'll email you a code." : "Done. You'll hear first.";
           form.replaceWith(ok);
           return;
         }
@@ -208,12 +157,12 @@
   });
   function hintAll() { hints.forEach(function (f) { f(); }); }
   document.addEventListener('toggle', function (e) {
-    /* the phone's surr screen: while the beta steps are open the slogan steps aside and the steps start high (site.css .beta-open) */
+    /* the phone's surr screen: while `how to get it` is open the slogan steps aside and the steps start high (site.css .get-open) */
     var d = e.target;
-    if (d && d.matches && d.matches('details.beta')) {
+    if (d && d.matches && d.matches('details.get')) {
       var s = d.closest('.sec.surr');
       if (s) {
-        s.classList.toggle('beta-open', d.open);
+        s.classList.toggle('get-open', d.open);
         /* room under the steps so they can sit at the top of the box (no half-cut heading above them) */
         var sc = d.closest('.scroll');
         sc.style.paddingBottom = '';
@@ -719,7 +668,7 @@
   }
   if (document.readyState === 'complete') loadPoster(); else addEventListener('load', loadPoster);
   /* tap: opened by a click on the band (nights then starts the mix); false from an address or the door line */
-  function openDesk(id, beta, tap) {
+  function openDesk(id, get, tap) {
     if (id === 'map') loadPoster();
     closeDesk(true);
     openId = id;
@@ -728,12 +677,12 @@
     var br = $('.branch[data-b="' + id + '"]', site);
     br.classList.add('on');
     if (id === 'nights' && radio) radio.desk(true, !!tap);
-    var d = $('details.beta', br);
-    if (d) d.open = !!beta;
-    var dl = $('details.deal', br); if (dl && beta) dl.open = false;
-    setAddress(beta ? 'beta/' : (SLUGS[id] || ''), TITLES[id]);
+    var d = $('details.get', br);
+    if (d) d.open = !!get;
+    var dl = $('details.deal', br); if (dl && get) dl.open = false;
+    setAddress(get ? 'get/' : (SLUGS[id] || ''), TITLES[id]);
     hintAll();
-    if (beta && d) setTimeout(function () {
+    if (get && d) setTimeout(function () {
       var sc = d.closest('.scroll');
       sc.scrollTo({ top: d.offsetTop - sc.offsetTop, behavior: smooth });
     }, 60);
@@ -778,14 +727,14 @@
   function vh() { document.documentElement.style.setProperty('--vh', (innerHeight / 100) + 'px'); }
   vh(); addEventListener('resize', vh);
   function sec(id) { return $('.sec[data-i="' + id + '"]', snap); }
-  function goSec(id, beta, how) {
+  function goSec(id, get, how) {
     if (id === 'map') loadPoster();
     var s = sec(id); if (!s) return;
-    if (id === 'surr') { var d = $('details.beta', s); if (beta) d.open = true; }
+    if (id === 'surr') { var d = $('details.get', s); if (get) d.open = true; }
     if (how === 'auto') { snap.scrollTop = s.offsetTop; mark(); }
     else snap.scrollTo({ top: s.offsetTop, behavior: smooth });
-    if (beta) setTimeout(function () {
-      var d = $('details.beta', s), sc = d.closest('.scroll');
+    if (get) setTimeout(function () {
+      var d = $('details.get', s), sc = d.closest('.scroll');
       sc.scrollTop = d.offsetTop - sc.offsetTop;
       hintAll();
     }, how === 'auto' ? 50 : 600);
@@ -864,24 +813,24 @@
     var st = e.state;
     if (!st || st.seen) return;
     var sh = $('[data-sheet]'); if (sh && !sh.hidden) return; /* this back closed the seen sheet (its own listener ran first) */
-    if (st.door) goSec(st.door === 'beta' ? 'surr' : 'list', st.door === 'beta');
+    if (st.door) goSec(st.door === 'get' ? 'surr' : 'list', st.door === 'get');
     else if (typeof st.at === 'number') snap.scrollTo({ top: st.at, behavior: smooth });
   });
   $$('[data-go]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      var beta = a.dataset.go === 'beta';
-      if (deskMQ.matches) openDesk(beta ? 'surr' : 'list', beta);
-      else { doorStep(a.dataset.go); goSec(beta ? 'surr' : 'list', beta); }
+      var get = a.dataset.go === 'get';
+      if (deskMQ.matches) openDesk(get ? 'surr' : 'list', get);
+      else { doorStep(a.dataset.go); goSec(get ? 'surr' : 'list', get); }
     });
   });
 
   /* ————— land on the branch the address names ————— */
   function land() {
     if (!START) return;
-    var beta = START === 'beta', id = beta ? 'surr' : START;
-    if (deskMQ.matches) openDesk(id, beta);
-    else goSec(id, beta, 'auto');
+    var get = START === 'get', id = get ? 'surr' : START;
+    if (deskMQ.matches) openDesk(id, get);
+    else goSec(id, get, 'auto');
   }
   document.body.classList.toggle('is-desk', deskMQ.matches);
   if (deskMQ.addEventListener) deskMQ.addEventListener('change', function () {
