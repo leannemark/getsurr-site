@@ -128,8 +128,11 @@
         if (!j) {
           var ok = document.createElement('p');
           ok.className = 'done'; ok.setAttribute('role', 'status');
-          /* Berlin is decided by the typed city: trimmed, any capitals, exactly `berlin` */
-          ok.textContent = city.toLowerCase() === 'berlin' ? "We'll email you a code." : "Done. You'll hear first.";
+          /* once the taste test is open (config.js TASTE_TEST_OPEN, stamped on <html> by the build) the list is for android: one line.
+             before, Berlin is decided by the typed city: trimmed, any capitals, exactly `berlin` */
+          ok.textContent = document.documentElement.getAttribute('data-tt') === 'open'
+            ? "We'll write when it's ready."
+            : city.toLowerCase() === 'berlin' ? "We'll email you a code." : "Done. You'll hear first.";
           form.replaceWith(ok);
           return;
         }

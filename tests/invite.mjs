@@ -27,7 +27,12 @@ export async function invite() {
       if (clip !== 'FRIEND1') problems.push(`${name}: clipboard is "${clip}" after the code tap`);
     }
     rows.push(`${name}: good code`);
-    for (const bad of ['', 'ab', 'A'.repeat(200), '%3Cscript%3E__ran()%3C%2Fscript%3E', 'a-b']) {
+    // a member's real code has a dash in it (SAYLESS-K7Q2MX, made by the server's my_share_link)
+    await page.goto(`${base}/i/sayless-k7q2mx`);
+    const dashed = await page.locator('#inv-text').innerText().catch(() => '');
+    if (dashed !== 'SAYLESS-K7Q2MX') problems.push(`${name}: a member's code with a dash shown as "${dashed}"`);
+    rows.push(`${name}: a member's code`);
+    for (const bad of ['', 'ab', 'A'.repeat(200), '%3Cscript%3E__ran()%3C%2Fscript%3E', '-ab', 'ab-', 'a--b', 'a.b']) {
       await page.goto(`${base}/i/${bad}`);
       await page.waitForLoadState('load');
       const path = new URL(page.url()).pathname;

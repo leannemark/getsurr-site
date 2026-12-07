@@ -7,6 +7,7 @@ import { shots } from './shots.mjs';
 import { form } from './form.mjs';
 import { contact } from './contact.mjs';
 import { invite } from './invite.mjs';
+import { tastetest } from './tastetest.mjs';
 import { deskList } from './desk-list.mjs';
 import { a11y } from './a11y.mjs';
 import { paints } from './paints.mjs';
@@ -36,6 +37,7 @@ await step('links (W10)', () => links({ live: !process.env.OFFLINE }), (r) => `$
 await step('list form (W11)', form, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('contact form (CF)', contact, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('member link page (TT-41)', invite, (r) => `${r.rows.length} cases, chromium + webkit`);
+await step('taste test switch, off and on (TT-39, TT-40)', tastetest, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('desk applications list (DK)', deskList, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('accessibility (W16)', a11y, (r) => `${r.rows.length} page × size, axe + keyboard`);
 await step('splash paints (W1/W9)', async () => { const r = await paints(); return { r, problems: r.filter((x) => x.paints > 30).map((x) => `${x.size}: ${x.paints} repaints during the cut`) }; },

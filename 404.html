@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/icon-180.png">
-<link rel="stylesheet" href="/site.css?v=5cf57d7f">
+<link rel="stylesheet" href="/site.css?v=6d15f982">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoExpanded.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoSemiExpandedBold.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoRegular.woff2">
@@ -47,7 +47,7 @@
   var m=location.pathname.match(/^[/]i[/]([^/]*)[/]?$/);
   if(!m)return;
   var code=''; try{code=decodeURIComponent(m[1]);}catch(e){}
-  if(!/^[A-Za-z0-9]{3,24}$/.test(code)){location.replace('/');return;}
+  if(!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(code)||code.length<3||code.length>24){location.replace('/');return;}
   code=code.toUpperCase();
   var plain=document.querySelector('.plain'); if(plain)plain.hidden=true;
   var ga=document.querySelector('.getapp'); if(ga)ga.hidden=true;
@@ -56,6 +56,7 @@
   document.body.className='invite';
   var inv=document.getElementById('inv'); inv.hidden=false;
   document.getElementById('inv-text').textContent=code;
+  if(code.length>9)document.getElementById('inv-code').classList.add('long');
   var t;
   function copy(){
     // a browser that refuses (some in-app browsers) leaves the code on screen and nothing breaks
