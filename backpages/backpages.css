@@ -94,7 +94,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .g-taps{font-family:var(--mono);font-size:11px;color:var(--grey);letter-spacing:.02em;margin-bottom:12px}
 /* the four small steps: the one the phone is on lights up (same 16s, same offsets as the scenes) */
 .steps{list-style:none;padding:0;display:grid;gap:0;font-family:var(--mono);font-size:12px;letter-spacing:.01em}
-/* each row: the step's words (a button) and, for 01–03, a small pill (brief getsurr-site-beta-steps, mock-up "back pages, version a") */
+/* each row: the step's words (a button) and, for 01 and 03, a small pill (brief getsurr-site-beta-steps, mock-up "back pages, version a") */
 .steps li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;color:var(--grey);animation:lit var(--T) infinite;animation-delay:var(--d)}
 /* a step's words are a button: a tap jumps the phone to its scene (backpages.js); their colour still comes from the li's own loop */
 .steps button[data-step]{all:unset;box-sizing:border-box;display:grid;grid-template-columns:24px 1fr;gap:8px;width:100%;min-width:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}

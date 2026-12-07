@@ -11,7 +11,7 @@ export async function links({ live = true } = {}) {
   const seen = new Map(); // path → status
   const from = new Map(); // path → first page that links it
   const outside = new Set();
-  const queue = ['/', '/babes/', '/backpages/', '/open/']; // /babes/, /backpages/ and /open/ are unlinked on purpose (noindex) — walked from their own addresses
+  const queue = ['/', '/backpages/', '/open/', '/get/', '/beta/', '/preview/beta/']; // /backpages/ and /open/ are unlinked on purpose (noindex), /beta/ and /preview/beta/ are old addresses that forward to /get/ — walked from their own addresses
   while (queue.length) {
     const path = queue.shift();
     if (seen.has(path)) continue;

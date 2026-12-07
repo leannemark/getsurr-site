@@ -233,7 +233,7 @@
       show(id, id === 'back' && screen === 'gift' ? 'turn' : 'fade');
     });
   }
-  /* the steps remember a tap on 01's pill for this tab only (sessionStorage `surr-tf`, as /beta/ on the one page): 01 is ticked and
+  /* the steps remember a tap on 01's pill for this tab only (sessionStorage `surr-tf`, as /get/ on the one page): 01 is ticked and
      grey, the dot and the white pill move to 02. coming back from the App Store does not reload the page, so it is applied on
      pageshow and visibilitychange too. a browser that refuses storage keeps it in memory for this visit only. */
   function tfApply() {
@@ -338,7 +338,7 @@
     h.appendChild(el('span', 'wm', 'surr'));
     var p = el('p');
     p.appendChild(el('b', null, 'A word from our sponsor'));
-    p.appendChild(document.createTextNode('The dating app for lesbians and sapphics in berlin. Invite-only, not in the App Store yet. Your wristband gets you in early.'));
+    p.appendChild(document.createTextNode('The dating app for lesbians and sapphics in berlin. Invite-only. Your wristband gets you in.'));
     h.appendChild(p);
     var b = el('button', 'cta', 'the gift →'); b.type = 'button'; b.dataset.go = 'gift';
     wireGo(b);
