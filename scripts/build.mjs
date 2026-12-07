@@ -90,7 +90,7 @@ const branches = {
   rings: 'mood rings · surr',
   map: 'map · surr',
   nights: 'nights · surr',
-  list: 'the list · surr',
+  list: 'get surr',
   get: 'surr',
 };
 for (const [slug, title] of Object.entries(branches)) {

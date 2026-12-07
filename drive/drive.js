@@ -229,8 +229,10 @@
   /* ————— the sections ————— */
   var head = function (n, k, t) { return '<span class="num">' + n + '</span><span class="k">' + k + '</span>' + (t ? '<h3>' + t + '</h3>' : ''); };
   function counter() {
-    if (n0(D.RAISED) > 0) var goal = n0(D.GOAL) > 0 ? ' of ' + eur(n0(D.GOAL)) : '';
+    if (n0(D.RAISED) > 0) {
+      var goal = n0(D.GOAL) > 0 ? ' of ' + eur(n0(D.GOAL)) : '';
       return '<span class="count"><b>' + eur(n0(D.RAISED)) + '</b>' + goal + ' from <b>' + n0(D.SUPPORTERS).toLocaleString('en-US') + '</b> supporters so far</span>';
+    }
     return PICK ? '' : '<span class="count">paying opens soon.</span>';
   }
   function secDrive() {
