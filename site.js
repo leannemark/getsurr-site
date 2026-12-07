@@ -17,7 +17,7 @@
     return c.signal;
   }
 
-  var TITLES = { surr: 'surr', rings: 'mood rings · surr', map: 'map · surr', nights: 'nights · surr', drive: 'the drive · surr', list: 'the list · surr' };
+  var TITLES = { surr: 'surr', rings: 'mood rings · surr', map: 'map · surr', nights: 'nights · surr', drive: 'the drive · surr', list: 'get surr' };
   var SLUGS = { rings: 'rings/', map: 'map/', nights: 'nights/', list: 'list/' };
 
   /* which branch the address asks for: '' | rings | map | nights | list | get (/get/ opens surr with `how to get it` open; /beta/ forwards there) */
