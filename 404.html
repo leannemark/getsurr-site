@@ -47,7 +47,7 @@
   var m=location.pathname.match(/^[/]i[/]([^/]*)[/]?$/);
   if(!m)return;
   var code=''; try{code=decodeURIComponent(m[1]);}catch(e){}
-  if(!/^[A-Za-z0-9]{3,24}$/.test(code)){location.replace('/');return;}
+  if(!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(code)||code.length<3||code.length>24){location.replace('/');return;}
   code=code.toUpperCase();
   var plain=document.querySelector('.plain'); if(plain)plain.hidden=true;
   var ga=document.querySelector('.getapp'); if(ga)ga.hidden=true;
