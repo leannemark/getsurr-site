@@ -46,7 +46,7 @@ window.SURR = {
      ON: false = the page says only `soon.` and the nights section has no `put your event on the map →` button.
          true  = the page is the form and the button shows. switch it on only once production has the events server
                  (the release after the brief merges, docs/PRODUCTION.md in the app repo), then run node scripts/build.mjs. */
-  EVENTS: { ON: false },
+  EVENTS: { ON: true },
 
   /* the drive (getsurr.com/drive/). the prices themselves live in drive/drive.js; everything here can change without a build.
      ON: false = the band's fifth tile stays the list with the curtain, no phone screen, and the drive page carries noindex.
