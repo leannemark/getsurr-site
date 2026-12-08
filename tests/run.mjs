@@ -6,6 +6,7 @@ import { links } from './links.mjs';
 import { shots } from './shots.mjs';
 import { form } from './form.mjs';
 import { contact } from './contact.mjs';
+import { events } from './events.mjs';
 import { invite } from './invite.mjs';
 import { tastetest } from './tastetest.mjs';
 import { deskList } from './desk-list.mjs';
@@ -36,6 +37,7 @@ await step('weight (W8)', () => { try { return { out: execFileSync('node', ['scr
 await step('links (W10)', () => links({ live: !process.env.OFFLINE }), (r) => `${r.checked} addresses${r.domain.length ? ', www/http → https://getsurr.com' : ''}`);
 await step('list form (W11)', form, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('contact form (CF)', contact, (r) => `${r.rows.length} cases, chromium + webkit`);
+await step('events page (EV)', events, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('member link page (TT-41)', invite, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('taste test switch, off and on (TT-39, TT-40)', tastetest, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('desk applications list (DK)', deskList, (r) => `${r.rows.length} checks, chromium + webkit`);
