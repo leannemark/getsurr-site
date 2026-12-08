@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="lesbian, sapphic and queer events on the surr map. listing is free for now.">
+<meta name="theme-color" content="#050505">
+<title>put it on the map · surr</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="put it on the map · surr">
+<meta property="og:description" content="lesbian, sapphic and queer events on the surr map. listing is free for now.">
+<meta property="og:url" content="https://getsurr.com/events/">
+<meta property="og:image" content="https://getsurr.com/img/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="surr">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/icon-180.png">
+<link rel="stylesheet" href="/site.css?v=10ed5327">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoExpanded.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoRegular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/FragmentMono-Regular.woff2">
+<style>
+/* events from organisers (brief organiser-events in the app repo). one narrow column on every screen. */
+.plain.evp{max-width:30rem}
+.evp h1{font-size:30px;line-height:1;margin-bottom:16px}
+.evp main p.dim{color:var(--grey)}
+.evp .soon{font-family:var(--mono);color:var(--grey2)}
+.evp .f{display:block;width:100%;background:none;border:0;border-bottom:1px solid #333;border-radius:0;color:var(--ink);font-family:var(--mono);font-size:16px;line-height:1.4;padding:9px 0 8px;-webkit-appearance:none;appearance:none;min-width:0}
+.evp .f::placeholder{color:var(--grey);opacity:1}
+.evp .f:focus{outline:none;border-bottom-color:var(--ink)}
+.evp textarea.f{resize:vertical;min-height:2.6em}
+.evp textarea.f.tall{min-height:7.5em}
+.evp input[type=date].f,.evp input[type=time].f{min-height:2.6em}
+.evp input[type=date].f:invalid,.evp input[type=time].f:invalid{color:var(--grey)}
+.evp .three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
+.evp .k.under{margin:8px 0 0}
+.evp .quiet{margin-top:22px;font-family:var(--sans);font-size:14px;color:var(--grey2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--grey)}
+.evp .said{margin:12px 0 0;font-family:var(--mono);font-size:12px;color:var(--grey2)}
+.evp #ev-link{margin-top:22px}
+.evp form.ev{display:block;margin-top:26px}
+.evp .thumb{display:flex;gap:12px;align-items:center;margin:0 0 12px}
+.evp .thumb img{width:60px;height:80px;object-fit:cover;display:block;background:#111}
+.evp .thumb span{font-family:var(--mono);font-size:11px;color:var(--grey);overflow-wrap:anywhere}
+.evp .thumb button{text-decoration:underline;text-underline-offset:3px;color:var(--grey2)}
+.evp .drop{width:100%;border:1px solid #333;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0 0 12px;font-family:var(--mono);font-size:12px;color:var(--ink);text-align:center}
+.evp .drop small{font-size:10px;color:var(--grey)}
+.evp .pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.evp .pill{font-family:var(--mono);font-size:11px;border:1px solid #333;border-radius:999px;padding:7px 12px;color:var(--grey)}
+.evp .pill[aria-pressed=true],.evp .pill[aria-checked=true]{border-color:var(--ink);color:var(--ink)}
+.evp .go{display:inline-block;margin:18px 0 10px;font-size:13px;padding:10px 16px;color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.evp .err{margin:0 0 10px;color:var(--ink);font-family:var(--mono);font-size:12px}
+.evp .sent img{width:60px;height:80px;object-fit:cover;display:block;margin:28px 0 18px;background:#111}
+.evp .sent h2{margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1}
+</style>
+</head>
+<body>
+<div class="plain evp">
+<header><a href="/" class="big">surr</a><span class="mono">for organisers</span></header>
+<main>
+<p class="soon ev-off">soon.</p>
+<div class="ev-on" id="ev-page">
+<h1>put it on the map</h1>
+<p>lesbian, sapphic and queer events. listing is free for now.</p>
+<p class="dim">what gets a yes: run by or for lesbians, sapphics and queer people. open to the public, with a date, a place and a flyer.</p>
+<noscript><p>this form needs javascript. write to <a href="mailto:hello@getsurr.com">hello@getsurr.com</a> with your flyer and the details instead.</p></noscript>
+<div id="ev-start" hidden>
+<form id="ev-link" novalidate>
+<label class="sr" for="ev-url">paste the event's link</label>
+<input class="f" id="ev-url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="paste the event's link" enterkeyhint="go">
+<span class="k under">resident advisor, dice, eventbrite. we fill in what we can read.</span>
+<p class="said" id="ev-said" role="status" aria-live="polite" hidden></p>
+</form>
+<button class="quiet" type="button" id="ev-own">or add the flyer yourself →</button>
+</div>
+<input id="ev-file" type="file" accept="image/*" hidden>
+<form class="ev" id="ev" novalidate hidden>
+<div id="ev-flyer"></div>
+<label class="sr" for="ev-title">event name</label><input class="f" id="ev-title" name="title" placeholder="event name" autocomplete="off">
+<div class="three">
+<span><label class="sr" for="ev-date">date</label><input class="f" id="ev-date" name="date" type="date" placeholder="date" aria-label="date"></span>
+<span><label class="sr" for="ev-starts">starts</label><input class="f" id="ev-starts" name="starts" type="time" placeholder="starts" aria-label="starts"></span>
+<span><label class="sr" for="ev-ends">ends</label><input class="f" id="ev-ends" name="ends" type="time" placeholder="ends" aria-label="ends"></span>
+</div>
+<label class="sr" for="ev-place">place</label><input class="f" id="ev-place" name="place" placeholder="place" autocomplete="off">
+<label class="sr" for="ev-address">address</label><input class="f" id="ev-address" name="address" placeholder="address" autocomplete="off">
+<label class="sr" for="ev-city">city</label><input class="f" id="ev-city" name="city" placeholder="city" autocomplete="off">
+<label class="sr" for="ev-door">door price</label><input class="f" id="ev-door" name="door" placeholder="door price" autocomplete="off">
+<label class="sr" for="ev-tlink">ticket or instagram link</label><input class="f" id="ev-tlink" name="link" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="ticket or instagram link" autocomplete="off">
+<label class="sr" for="ev-blurb">two lines members will read</label><textarea class="f" id="ev-blurb" name="blurb" rows="2" placeholder="two lines members will read"></textarea>
+<label class="sr" for="ev-who">who is this for?</label><input class="f" id="ev-who" name="who_for" placeholder="who is this for?" autocomplete="off">
+<label class="sr" for="ev-note">anything else we should know</label><textarea class="f tall" id="ev-note" name="note" rows="5" placeholder="anything else we should know"></textarea>
+<div class="pills" role="radiogroup" aria-label="whose event">
+<button class="pill" type="button" role="radio" aria-checked="true" data-kind="mine">this is my event</button>
+<button class="pill" type="button" role="radio" aria-checked="false" data-kind="tip">tipping you off</button>
+</div>
+<div id="ev-mine">
+<label class="sr" for="ev-name">your name or collective</label><input class="f" id="ev-name" name="name" placeholder="your name or collective" autocomplete="organization">
+<label class="sr" for="ev-email">email</label><input class="f" id="ev-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="email">
+<label class="sr" for="ev-ig">your instagram</label><input class="f" id="ev-ig" name="instagram" autocapitalize="none" spellcheck="false" placeholder="your instagram" autocomplete="off">
+<div class="pills"><button class="pill" type="button" aria-pressed="false" id="ev-open">open to doing something together</button></div>
+</div>
+<div id="ev-tip" hidden>
+<label class="sr" for="ev-temail">email, if you want to hear back</label><input class="f" id="ev-temail" name="tip_email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="email, if you want to hear back">
+</div>
+<div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<button class="go" type="submit">send it →</button>
+<p class="err" role="status" aria-live="polite" hidden></p>
+<p class="k">you'll hear from us by email either way.</p>
+</form>
+<div class="sent" id="ev-sent" hidden>
+<img id="ev-sent-img" alt="">
+<h2>got it.</h2>
+<p>we'll email you once we've looked.</p>
+<p><button class="quiet" type="button" id="ev-again">send another →</button></p>
+</div>
+</div>
+</main>
+<footer><a href="/deal/">the deal</a><a href="/made/">made</a><a href="https://www.instagram.com/surr.sayless/" target="_blank" rel="noopener">instagram</a><a href="/support/">support</a><a href="/imprint/">imprint</a><a href="/privacy/">privacy</a></footer>
+</div>
+<script src="/config.js?v=7a19712a"></script>
+<script src="/events.js?v=51479f6e"></script>
+</body>
+</html>

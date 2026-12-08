@@ -14,6 +14,8 @@
 html,body{margin:0;height:100%;background:var(--bg)}
 /* the taste test switch (config.js TASTE_TEST_OPEN, stamped as data-tt="open" on <html> by the build): one set of words shows */
 html:not([data-tt="open"]) .tt-on,html[data-tt="open"] .tt-off{display:none!important}
+/* the events switch (config.js EVENTS.ON, stamped as data-ev="on" on <html> by the build) */
+html:not([data-ev="on"]) .ev-on,html[data-ev="on"] .ev-off{display:none!important}
 body{color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
 a{color:inherit;-webkit-tap-highlight-color:transparent}
@@ -507,6 +509,9 @@ form.contact textarea{resize:vertical;min-height:7.5em;line-height:1.5}
 form.contact input:focus,form.contact textarea:focus{outline:none;border-bottom-color:var(--ink)}
 form.contact .go{align-self:flex-start;margin-top:10px;color:var(--ink);background:none;cursor:pointer;font-size:13px;padding:10px 16px}
 form.contact .err{margin:4px 0 0}
+/* the nights button for organisers (events, shown only with EVENTS.ON) */
+.evin{margin-top:22px}
+.evin .go{display:inline-block;color:var(--ink);text-decoration:none}
 .plain main p.done{color:var(--ink);margin:6px 0 22px}
 
 /* a member's link page (404.html draws it for /i/{code}): a narrow centred column on black, the code the only large thing, one white pill */

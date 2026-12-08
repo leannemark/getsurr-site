@@ -21,6 +21,12 @@ if (!APP) throw new Error('config.js: APP_URL is missing');
 const TT = (readFileSync(join(root, 'config.js'), 'utf8').match(/TASTE_TEST_OPEN:\s*(true|false)/) || [])[1];
 if (!TT) throw new Error('config.js: TASTE_TEST_OPEN is missing (true or false)');
 const TT_OPEN = TT === 'true';
+// events from organisers (brief organiser-events in the app repo): EVENTS: { ON } in config.js. The build stamps data-ev="on" on
+// every page's <html> while it is on; site.css hides .ev-on (the nights button, the events form) while it is off and .ev-off
+// (`soon.`) while it is on, so the right one shows from the first paint, with or without JavaScript.
+const EV = (readFileSync(join(root, 'config.js'), 'utf8').match(/EVENTS:\s*\{\s*ON:\s*(true|false)/) || [])[1];
+if (!EV) throw new Error('config.js: EVENTS.ON is missing (true or false)');
+const EV_ON = EV === 'true';
 
 // made (brief getsurr-site-made in the app repo): made/lines.json is the one file a weekly change edits. the page and the
 // one-page line are written from it. every value is escaped as text; only the backstory's four links are markup, and they live here.
@@ -415,8 +421,9 @@ const stamp = (dir) => {
     if (!e.name.endsWith('.html')) continue;
     const html = readFileSync(f, 'utf8');
     const out = html.replace(/<html\b[^>]*>/, (tag) => {
-      const t = tag.replace(/ data-tt="open"/g, '');
-      return TT_OPEN ? t.replace(/>$/, ' data-tt="open">') : t;
+      let t = tag.replace(/ data-tt="open"/g, '').replace(/ data-ev="on"/g, '');
+      if (TT_OPEN) t = t.replace(/>$/, ' data-tt="open">');
+      return EV_ON ? t.replace(/>$/, ' data-ev="on">') : t;
     }).replace(/((?:src|href)=")([^":?#]+\.(?:js|css))(?:\?v=[0-9a-f]*)?"/g, (m, a, url) => {
       const file = url.startsWith('/') ? join(root, url) : join(dirname(f), url);
       if (!existsSync(file)) return m;

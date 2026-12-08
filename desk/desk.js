@@ -12,6 +12,7 @@
   var TZ = 'Europe/Berlin';
   var UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
   var SIGNED = BASE + '/storage/v1/object/sign/';
+  var EVENT_PUBLIC = BASE + '/storage/v1/object/public/events/'; // a said-yes flyer (organiser-events)
   var app = document.getElementById('app');
 
   var COPY = {
@@ -20,7 +21,7 @@
     gone: 'someone who has left',
     emailFailed: "the email didn't go out. nothing was sent.",
   };
-  var TITLES = { applications: 'applications', reports: 'reports', list: 'the list', feedback: 'feedback', back_pages: 'back pages' };
+  var TITLES = { applications: 'applications', reports: 'reports', list: 'the list', feedback: 'feedback', back_pages: 'back pages', events: 'events' };
 
   /* ---------- tiny dom ---------- */
 
@@ -53,6 +54,10 @@
   // Only signed links from our own project ever become an image.
   function safeImg(url) {
     return typeof url === 'string' && url.indexOf(SIGNED) === 0 ? url : null;
+  }
+  // An event's flyer: a signed inbox link while it waits, the public bucket once it is a yes.
+  function eventImg(url) {
+    return safeImg(url) || (typeof url === 'string' && url.indexOf(EVENT_PUBLIC) === 0 ? url : null);
   }
 
   /* ---------- time, in berlin ---------- */
@@ -277,6 +282,10 @@
 
   function sentence(l) {
     var who = l.member + ' ';
+    if (l.pile === 'events') {
+      var ev = String(l.event || 'an event').toLowerCase();
+      return ev + ': ' + ({ yes: 'yes', no: 'no', takedown: 'taken down' }[l.action] || l.action);
+    }
     switch (l.action) {
       case 'approve': return who + 'approved ' + at(l.handle);
       case 'decline': return who + 'declined an application';
@@ -411,6 +420,8 @@
         h('div', { class: 'bar' }, h('span', { class: 'name', text: 'the desk' }), h('span', { text: today() })),
         pile('reports', rep.count, rep.count ? 'waiting ' + since(rep.oldest) : 'nothing waiting', true, function () { location.hash = 'reports'; }),
         pile('applications', apps.count, apps.count ? 'oldest ' + since(apps.oldest) + ' ago' : 'nothing waiting', false, function () { location.hash = 'applications'; }),
+        d.events ? pile('events', d.events.count, d.events.count ? 'oldest ' + since(d.events.oldest) + ' ago' : 'nothing waiting', false,
+          function () { location.hash = 'events'; }) : null,
         pile('the list', list.count, list.count ? list.new + ' new since yesterday' : 'nothing waiting', false, function () { location.hash = 'list'; }, phoneSplit(d.totals)),
         pile('feedback', fb.count,
           fb.takedowns ? fb.takedowns + (fb.takedowns === 1 ? ' quote' : ' quotes') + ' to take down'
@@ -547,6 +558,11 @@
     var my = ++gen;
     desk(pile).then(function (ids) {
       if (my !== gen) return;
+      if (pile === 'events') {
+        run = { pile: pile, queue: ids || [], pos: 0, single: false };
+        next();
+        return;
+      }
       if (pile === 'back_pages') {
         run = { pile: pile, queue: (ids && ids.items) || [], pos: 0, single: false, line: ids ? backPagesLine(ids) : null };
       } else {
@@ -620,14 +636,17 @@
   }
   function next() {
     if (run.pos >= run.queue.length) {
+      var upBox = run.pile === 'events' ? h('div') : null;
       show(h('div', { class: 'bar' }, h('a', { class: 'back', href: '#', text: '‹ the desk' }), h('span', { text: TITLES[run.pile] })),
         h('p', { class: 'line', text: COPY.empty }),
         run.line ? h('p', { class: 'line', text: run.line }) : null,
+        upBox,
         h('div', { class: 'acts left' }, h('a', { class: 'link', href: '#', text: '‹ the desk' })));
+      if (upBox) upLists(upBox, gen);
       return;
     }
     var id = run.queue[run.pos];
-    ({ applications: application, reports: report, list: person, feedback: feedbackItem, back_pages: backPagesItem })[run.pile](id);
+    ({ applications: application, reports: report, list: person, feedback: feedbackItem, back_pages: backPagesItem, events: eventItem })[run.pile](id);
   }
   function counter() {
     return run.single || run.list ? '' : (run.pos + 1) + ' of ' + run.queue.length;
@@ -1034,6 +1053,157 @@
       h('div', { class: 'acts dock' }, putBack, ban, later()));
   }
 
+  /* ---------- events from organisers (organiser-events) ---------- */
+
+  // `sat 19 dec` and `22:00` from the event's own wall clock (`YYYY-MM-DDTHH:MM`, as typed at the place).
+  var WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  function evDay(local) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(local || '');
+    if (!m) return '';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return WEEK[d.getUTCDay()] + ' ' + (+m[3]) + ' ' + MONTHS[+m[2] - 1];
+  }
+  function evTime(local) { var m = /T(\d{2}:\d{2})/.exec(local || ''); return m ? m[1] : ''; }
+  function evName(e) { return String(e.title || '').toLowerCase(); }
+  // The city it belongs to: worked out from the pin (the cities table), else the city as typed.
+  function evCity(e) { return String((e.city && e.city.name) || e.city_text || '').toLowerCase(); }
+  // `52.4861, 13.4290` (a comma or a space between); anything else is not a place.
+  function parsePin(v) {
+    var m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(String(v || ''));
+    if (!m) return null;
+    var lat = +m[1], lng = +m[2];
+    if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return null;
+    return { lat: lat, lng: lng };
+  }
+  var EV_DONE = { yes: 'yes', no: 'no', down: 'taken down' };
+  function evDecided(e) {
+    show(itemBar(), h('p', { class: 'line', text: (EV_DONE[e.state] || e.state) + ' by ' + (e.decided_by || '') + ' · ' + stamp(e.decided_at) }),
+      h('div', { class: 'acts left' }, run.single ? h('a', { class: 'link', href: '#events', text: 'events →' }) : later()));
+  }
+
+  // The two lists under the pile: what is on the map and what is saved for a city, each with `take down` (asks once).
+  function upLists(box, my) {
+    desk('events_up').then(function (rows) {
+      if (my !== gen) return;
+      rows = rows || [];
+      function list(title, items) {
+        if (!items.length) return null;
+        return [h('div', { class: 'kick', text: title }), items.map(function (r) {
+          var b = h('button', { class: 'link', type: 'button', text: 'take down' });
+          b.onclick = function () {
+            ask('take ' + evName(r) + ' down?', 'take down', 'keep').then(function (yes) {
+              if (!yes) return;
+              b.disabled = true;
+              desk('event_down', { id: r.id }).then(function () {
+                if (my === gen) { box.textContent = ''; upLists(box, my); }
+              }).catch(function (err) {
+                if (my !== gen || guard(err)) return;
+                b.disabled = false;
+                b.textContent = COPY.failed;
+              });
+            });
+          };
+          return h('div', { class: 'row' },
+            h('div', { class: 't' }, h('strong', { text: evName(r) }), h('span', { text: evDay(r.starts_local) + ' · ' + String(r.city || '').toLowerCase() })),
+            b);
+        })];
+      }
+      add(box, list('// on the map', rows.filter(function (r) { return r.on_map; })));
+      add(box, list('// saved for a city', rows.filter(function (r) { return !r.on_map; })));
+    }).catch(function (err) { if (my === gen) guard(err); });
+  }
+
+  function eventItem(id) {
+    var my = ++gen;
+    desk('event', { id: id }).then(function (e) {
+      if (my !== gen) return;
+      if (!e) { advance(); return; }
+      if (e.state !== 'waiting') { evDecided(e); return; }
+      var src = eventImg(e.flyer_url);
+      var flyer = h(src ? 'a' : 'div', { class: 'ph flyer', href: src, target: src ? '_blank' : null, rel: src ? 'noopener noreferrer' : null },
+        src ? h('img', { src: src, alt: 'flyer' }) : h('span', { text: 'flyer' }));
+      var when = evDay(e.starts_local) + ' · ' + evTime(e.starts_local) + (e.ends_local ? ' to ' + evTime(e.ends_local) : '');
+      var link = e.link ? linkHref(e.link) : null;
+      var told = [];
+      if (e.who_for) told.push(h('div', { class: 'lbl', text: "who it's for" }), h('div', { class: 'said', text: e.who_for }));
+      if (e.note) told.push(h('div', { class: 'lbl', text: 'their note' }), h('div', { class: 'said', text: e.note }));
+      var ig = e.sender_instagram ? h('a', { href: 'https://www.instagram.com/' + e.sender_instagram + '/', target: '_blank', rel: 'noopener noreferrer', text: '@' + e.sender_instagram }) : null;
+      var pinned = e.lat != null && e.lng != null;
+      var city = evCity(e);
+      var state = pinned
+        ? h('div', { class: 'state', text: city + (e.city && e.city.map_open ? ' · goes on the map now' : " · saved until " + city + "'s map opens") })
+        : null;
+      var note = h('p', { class: 'line err', hidden: true });
+      var pin;
+      if (pinned) {
+        var osm = 'https://www.openstreetmap.org/?mlat=' + e.lat + '&mlon=' + e.lng + '#map=17/' + e.lat + '/' + e.lng;
+        pin = h('div', { class: 'facts' }, 'pin: ' + (e.pin_label || e.lat + ', ' + e.lng) + ' · ',
+          h('a', { href: osm, target: '_blank', rel: 'noopener noreferrer', text: 'check in maps →' }));
+      } else {
+        var field = h('input', { class: 'pinfield', type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', placeholder: '52.4861, 13.4290', 'aria-label': 'coordinates' });
+        var save = function () {
+          var c = parsePin(field.value);
+          if (!c) { note.textContent = COPY.failed; note.hidden = false; return; }
+          field.disabled = true; note.hidden = true;
+          desk('event_pin', { id: e.id, lat: c.lat, lng: c.lng }).then(function () {
+            if (my === gen) eventItem(id);
+          }).catch(function (err) {
+            if (my !== gen || guard(err)) return;
+            field.disabled = false;
+            note.textContent = COPY.failed; note.hidden = false;
+          });
+        };
+        field.onkeydown = function (ev) { if (ev.key === 'Enter') save(); };
+        field.onchange = save;
+        pin = h('div', { class: 'facts' }, h('div', { text: 'no pin found. paste the coordinates from a maps app' }), field);
+      }
+      var yes = h('button', { class: 'btn go', type: 'button', text: 'yes', disabled: !pinned });
+      var no = h('button', { class: 'btn', type: 'button', text: 'no' });
+      function decide(d) {
+        var mine = gen;
+        yes.disabled = no.disabled = true;
+        note.hidden = true;
+        desk('event_decide', { id: e.id, decision: d }).then(function (r) {
+          if (mine !== gen) return;
+          // another window decided first: say who, no buttons
+          if (r && r.state !== d) { evDecided(r); return; }
+          advance();
+        }).catch(function (err) {
+          if (mine !== gen || guard(err)) return;
+          yes.disabled = !pinned; no.disabled = false;
+          note.textContent = COPY.failed; note.hidden = false;
+        });
+      }
+      yes.onclick = function () { decide('yes'); };
+      no.onclick = function () {
+        ask('no to ' + evName(e) + '?', 'no', 'keep').then(function (ok) { if (ok) decide('no'); });
+      };
+      var up = h('div');
+      show(itemBar(),
+        flyer,
+        h('div', { class: 'who' }, h('strong', { text: e.title })),
+        h('div', { class: 'facts' },
+          h('div', { text: when }),
+          h('div', { text: [e.place_name, e.address, e.city_text].filter(Boolean).join(' · ') }),
+          e.door ? h('div', { text: 'door ' + e.door }) : null,
+          link ? h('div', null, h('a', { href: link, target: '_blank', rel: 'noopener noreferrer', text: e.link })) : (e.link ? h('div', { text: e.link }) : null)),
+        e.blurb ? h('div', { class: 'quote', text: e.blurb }) : null,
+        told.length ? h('div', { class: 'facts told' }, told) : null,
+        h('div', { class: 'facts' },
+          h('div', { text: e.sender_kind === 'tip' ? 'a tip · not their event · ' + since(e.created_at) + ' ago' : 'sent by ' + (e.sender_name || '') + ' · their event · ' + since(e.created_at) + ' ago' }),
+          e.sender_email ? h('div', { text: e.sender_email }) : null,
+          ig ? h('div', null, ig) : null,
+          e.open_to_more ? h('div', { text: 'open to doing something together' }) : null),
+        state,
+        pin,
+        up,
+        h('div', { class: 'grow' }),
+        note,
+        h('div', { class: 'acts dock' }, yes, no, later()));
+      upLists(up, my);
+    }).catch(function (err) { if (my === gen && !guard(err)) failed(function () { eventItem(id); }); });
+  }
+
   /* ---------- kept quotes ---------- */
 
   // The older select-and-copy first, while the tap still counts; the
@@ -1082,12 +1252,16 @@
   /* ---------- routing ---------- */
 
   var DEEP = new RegExp('^#(application|report)-(' + UUID + ')$');
+  var DEEP_EVENT = /^#event-(ev-[a-z0-9]{10})$/;
   function route() {
     if (!sheet.hidden) document.getElementById('sheet-no').click();
     if (!session) { login(); return; }
     var hash = location.hash;
     var m = DEEP.exec(hash);
+    var ev = DEEP_EVENT.exec(hash);
     if (m) openOne(m[1] + 's', m[2]);
+    else if (ev) openOne('events', ev[1]);
+    else if (hash === '#events') openPile('events');
     else if (hash === '#applications') applicationsList(false);
     else if (/^#(reports|list|feedback)$/.test(hash)) openPile(hash.slice(1));
     else if (hash === '#quotes') quotesView();
