@@ -12,6 +12,20 @@
  ],
  "lines": [
   {
+   "date": "9 dec",
+   "label": "app store · new",
+   "headline": "on your home screen now",
+   "note": "in the app store for berlin. outside berlin, join the list.",
+   "shipped": 33,
+   "areas": [
+    3,
+    0,
+    3,
+    1,
+    26
+   ]
+  },
+  {
    "date": "18 nov",
    "label": "nightlife · new",
    "headline": "events are on the map now",
