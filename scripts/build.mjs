@@ -264,7 +264,7 @@ write(
 // numbers, with single dashes inside: a member's code reads SAYLESS-K7Q2MX) and is the plain "nothing here" page for everything else. /i/ alone and a bad code go to the first screen. No server
 // is asked, nothing is stored: the code is read from the address, shown as plain text, and copied on a tap. the app takes the
 // same address when installed (/i/* in .well-known/apple-app-site-association).
-const invite = `<main class="inv" id="inv" hidden>
+const invite = (title) => `<main class="inv" id="inv" hidden>
 <a class="big inv-mark" href="${BASE}">surr</a>
 <p class="mono inv-k">you're invited</p>
 <button class="inv-code" id="inv-code" type="button" aria-label="copy your code"><span id="inv-text"></span><svg id="inv-ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 3.5v-.2A1.3 1.3 0 0 0 9.2 2H3.3A1.3 1.3 0 0 0 2 3.3v5.9A1.3 1.3 0 0 0 3.3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="inv-done" hidden>copied</span></button>
@@ -281,8 +281,7 @@ const invite = `<main class="inv" id="inv" hidden>
   code=code.toUpperCase();
   var plain=document.querySelector('.plain'); if(plain)plain.hidden=true;
   var ga=document.querySelector('.getapp'); if(ga)ga.hidden=true;
-  document.title='surr';
-  var r=document.createElement('meta'); r.name='robots'; r.content='noindex'; document.head.appendChild(r);
+  ${title ? "" : "document.title='surr';\n"}  var r=document.createElement('meta'); r.name='robots'; r.content='noindex'; document.head.appendChild(r);
   document.body.className='invite';
   var inv=document.getElementById('inv'); inv.hidden=false;
   document.getElementById('inv-text').textContent=code;
@@ -315,8 +314,19 @@ const invite = `<main class="inv" id="inv" hidden>
   });
 })();
 </script>`;
-write('404.html', plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', '').replace('</body>', `${invite}\n</body>`));
-write('i/index.html', `<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>surr</title><meta http-equiv="refresh" content="0; url=${BASE}"><script>location.replace(${JSON.stringify(BASE)});</script></head><body></body></html>\n`);
+write('404.html', plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', '').replace('</body>', `${invite()}\n</body>`));
+// the same page as a real page (brief taste-test-loose-ends): once a Cloudflare rewrite rule sends /i/* to /i/ it answers
+// 200, so a link preview (WhatsApp, Messages) reads its own title, `you're invited to surr`. the preview never holds a code or
+// a name: they are only in the address, read by the script. description and picture stay the site's own. /i/ alone and a
+// bad code still go to the first screen (the same script); without JavaScript it is the plain "nothing here" page.
+const INVITE_TITLE = "you're invited to surr";
+write(
+  'i/index.html',
+  plain(INVITE_TITLE, 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', 'i/')
+    .replace('<meta property="og:title" content="surr">', `<meta property="og:title" content="${INVITE_TITLE}">`)
+    .replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"')
+    .replace('</body>', `${invite(INVITE_TITLE)}\n</body>`),
+);
 
 // open surr (brief email-opens-the-app in the app repo): the `open surr →` button in surr's emails links
 // https://getsurr.com/open. on an iphone with surr installed the app takes that link (it is the only address the app

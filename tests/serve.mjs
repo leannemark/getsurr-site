@@ -1,5 +1,6 @@
 // A tiny local copy of GitHub Pages for the tests: folders answer with their index.html,
 // unknown paths answer 404 with 404.html. No caching, nothing from another host.
+// { rewrite: true } adds the one Cloudflare rewrite rule (brief taste-test-loose-ends): /i/* answers 200 with i/index.html.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -26,9 +27,10 @@ async function file(path) {
   } catch { return null; }
 }
 
-export function serve(port = 0) {
+export function serve(port = 0, { rewrite = false } = {}) {
   const server = createServer(async (req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (rewrite && /^\/i\/./.test(url)) url = '/i/';
     if (url.endsWith('/') === false && !extname(url)) {
       const dir = await file(join(root, url, 'index.html'));
       if (dir) { res.writeHead(301, { location: url + '/' }); return res.end(); }

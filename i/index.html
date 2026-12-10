@@ -1,2 +1,89 @@
 <!DOCTYPE html>
-<html lang="en" data-ev="on"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>surr</title><meta http-equiv="refresh" content="0; url=/"><script>location.replace("/");</script></head><body></body></html>
+<html lang="en" data-ev="on">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="for lesbians, sapphics, trans &amp; nonbinary people who'd rather link than scroll.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050505">
+<title>you're invited to surr</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="you're invited to surr">
+<meta property="og:description" content="for lesbians, sapphics, trans &amp; nonbinary people who'd rather link than scroll.">
+<meta property="og:url" content="https://getsurr.com/i/">
+<meta property="og:image" content="https://getsurr.com/img/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="surr">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/icon-180.png">
+<link rel="stylesheet" href="/site.css?v=10ed5327">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoExpanded.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoSemiExpandedBold.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoRegular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/FragmentMono-Regular.woff2">
+</head>
+<body>
+<div class="plain">
+<header><a href="/" class="big">surr</a><span class="mono">say less</span></header>
+<main>
+<h1>nothing here.</h1>
+<p><a href="/">the door →</a></p>
+</main>
+<footer><a href="/deal/">the deal</a><a href="/made/">made</a><a href="https://www.instagram.com/surr.sayless/" target="_blank" rel="noopener">instagram</a><a href="/support/">support</a><a href="/imprint/">imprint</a><a href="/privacy/">privacy</a></footer>
+</div>
+<a class="getapp" href="https://apps.apple.com/app/id6814614529" target="_blank" rel="noopener">download now →</a>
+<main class="inv" id="inv" hidden>
+<a class="big inv-mark" href="/">surr</a>
+<p class="mono inv-k">you're invited</p>
+<button class="inv-code" id="inv-code" type="button" aria-label="copy your code"><span id="inv-text"></span><svg id="inv-ic" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 3.5v-.2A1.3 1.3 0 0 0 9.2 2H3.3A1.3 1.3 0 0 0 2 3.3v5.9A1.3 1.3 0 0 0 3.3 10.5h.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="inv-done" hidden>copied</span></button>
+<p class="mono inv-k">use this code in the app to skip to the front.</p>
+<a class="inv-go" id="inv-go" href="https://apps.apple.com/app/id6814614529">download surr →</a>
+<p class="mono inv-s">your code is copied when you tap.</p>
+</main>
+<script>
+(function(){
+  var m=location.pathname.match(/^[/]i[/]([^/]*)[/]?$/);
+  if(!m)return;
+  var code=''; try{code=decodeURIComponent(m[1]);}catch(e){}
+  if(!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(code)||code.length<3||code.length>24){location.replace('/');return;}
+  code=code.toUpperCase();
+  var plain=document.querySelector('.plain'); if(plain)plain.hidden=true;
+  var ga=document.querySelector('.getapp'); if(ga)ga.hidden=true;
+    var r=document.createElement('meta'); r.name='robots'; r.content='noindex'; document.head.appendChild(r);
+  document.body.className='invite';
+  var inv=document.getElementById('inv'); inv.hidden=false;
+  document.getElementById('inv-text').textContent=code;
+  if(code.length>9)document.getElementById('inv-code').classList.add('long');
+  var t;
+  function copy(){
+    // a browser that refuses (some in-app browsers) leaves the code on screen and nothing breaks
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(code).then(function(){return true;},function(){return fallback();});
+    }catch(e){}
+    return Promise.resolve(fallback());
+  }
+  function fallback(){
+    try{
+      var a=document.createElement('textarea'); a.value=code; a.setAttribute('readonly',''); a.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(a); a.select(); a.setSelectionRange(0,code.length);
+      var ok=document.execCommand('copy'); document.body.removeChild(a); return ok;
+    }catch(e){return false;}
+  }
+  function mark(ok){
+    if(!ok)return;
+    document.getElementById('inv-ic').style.display='none'; var d=document.getElementById('inv-done'); d.hidden=false;
+    clearTimeout(t); t=setTimeout(function(){d.hidden=true;document.getElementById('inv-ic').style.display='';},2000);
+  }
+  document.getElementById('inv-code').addEventListener('click',function(){copy().then(mark);});
+  document.getElementById('inv-go').addEventListener('click',function(e){
+    e.preventDefault(); var href=this.href, gone=false;
+    function go(){if(!gone){gone=true;location.href=href;}}
+    copy().then(function(ok){mark(ok);go();}); setTimeout(go,600);
+  });
+})();
+</script>
+</body>
+</html>
