@@ -1,6 +1,6 @@
 // The events page /events (brief organiser-events in the app repo, break-it rows EV-1, EV-2, EV-3, EV-4, EV-15, EV-16,
 // EV-17, EV-19), in Chromium and WebKit, with the server stood in for (the link reader, the inbox upload and
-// submit_event; nothing is ever sent). The switch off as built (`soon.`, no nights button); on by stamping
+// submit_event; nothing is ever sent). The switch off (served off) (`soon.`, no nights button); on by stamping
 // data-ev="on" on <html> and EVENTS.ON in config.js, as the build does. Every case ends in a visible line.
 import { chromium, webkit } from '@playwright/test';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -46,18 +46,26 @@ export async function events() {
   const small = png(40, 30), tall = png(300, 600);
   writeFileSync(out + 'flyer.png', small); writeFileSync(out + 'tall.png', tall); writeFileSync(out + 'not.pdf', '%PDF-1.4\n%%EOF\n');
   const config = readFileSync(root + '/config.js', 'utf8').replace(/EVENTS:\s*\{\s*ON:\s*false/, 'EVENTS: { ON: true');
+  // the switch is on in config.js since it went live; the off case serves it off and strips the build's stamp
+  const configOff = config.replace(/EVENTS:\s*\{\s*ON:\s*true/, 'EVENTS: { ON: false');
   const check = (name, ok, said) => { rows.push({ case: name, ok }); if (!ok) problems.push(`${name}: ${said}`); };
 
   for (const [ename, engine] of Object.entries({ chromium, webkit })) {
     const browser = await engine.launch();
-    // off, as built
+    // off
     {
-      const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
+      const offCtx = await browser.newContext({ viewport: { width: 375, height: 667 } });
+      await offCtx.route(/\/config\.js(\?|$)/, (r) => r.fulfill({ contentType: 'text/javascript', body: configOff }));
+      await offCtx.route(/\/(events|nights)\/$/, async (r) => {
+        const res = await r.fetch();
+        r.fulfill({ response: res, body: (await res.text()).replace(/ data-ev="on"/g, '') });
+      });
+      const page = await offCtx.newPage();
       await page.goto(base + '/events/');
       check(`${ename} off: soon.`, (await page.locator('.soon').isVisible()) && !(await page.locator('#ev-page').isVisible()), 'the form shows with the switch off');
       await page.goto(base + '/nights/');
       check(`${ename} off: no nights button`, !(await page.evaluate(() => [...document.querySelectorAll('.evin')].some((e) => e.offsetParent))), 'the button shows');
-      await page.close();
+      await offCtx.close();
     }
     // on
     const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });

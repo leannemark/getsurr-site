@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/icon-180.png">
-<link rel="stylesheet" href="/site.css?v=10ed5327">
+<link rel="stylesheet" href="/site.css?v=875e995e">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoExpanded.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ArchivoRegular.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/FragmentMono-Regular.woff2">
@@ -54,6 +54,13 @@
 .evp .err{margin:0 0 10px;color:var(--ink);font-family:var(--mono);font-size:12px}
 .evp .sent img{width:60px;height:80px;object-fit:cover;display:block;margin:28px 0 18px;background:#111}
 .evp .sent h2{margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1}
+.evp #ev-saved h2,.evp #ev-gone h2{margin-top:28px}
+.evp .none{font-family:var(--mono);font-size:12px;color:var(--grey2)}
+.evp .ask{margin:14px 0 0}
+.evp .ask p{margin:0}
+.evp .ask .go{margin:12px 14px 10px 0}
+.evp .ask .quiet{margin-top:0}
+.evp #ev-down-row .quiet{margin-top:4px}
 </style>
 </head>
 <body>
@@ -62,9 +69,12 @@
 <main>
 <p class="soon ev-off">soon.</p>
 <div class="ev-on" id="ev-page">
-<h1>put it on the map</h1>
+<h1 id="ev-h1">put it on the map</h1>
+<div id="ev-intro">
 <p>lesbian, sapphic and queer events. listing is free for now.</p>
 <p class="dim">what gets a yes: run by or for lesbians, sapphics and queer people. open to the public, with a date, a place and a flyer.</p>
+</div>
+<p class="none" id="ev-none" hidden></p>
 <noscript><p>this form needs javascript. write to <a href="mailto:hello@getsurr.com">hello@getsurr.com</a> with your flyer and the details instead.</p></noscript>
 <div id="ev-start" hidden>
 <form id="ev-link" novalidate>
@@ -92,15 +102,17 @@
 <label class="sr" for="ev-blurb">two lines members will read</label><textarea class="f" id="ev-blurb" name="blurb" rows="2" placeholder="two lines members will read"></textarea>
 <label class="sr" for="ev-who">who is this for?</label><input class="f" id="ev-who" name="who_for" placeholder="who is this for?" autocomplete="off">
 <label class="sr" for="ev-note">anything else we should know</label><textarea class="f tall" id="ev-note" name="note" rows="5" placeholder="anything else we should know"></textarea>
-<div class="pills" role="radiogroup" aria-label="whose event">
+<div class="pills" id="ev-kinds" role="radiogroup" aria-label="whose event">
 <button class="pill" type="button" role="radio" aria-checked="true" data-kind="mine">this is my event</button>
 <button class="pill" type="button" role="radio" aria-checked="false" data-kind="tip">tipping you off</button>
 </div>
 <div id="ev-mine">
+<div id="ev-who-am-i">
 <label class="sr" for="ev-name">your name or collective</label><input class="f" id="ev-name" name="name" placeholder="your name or collective" autocomplete="organization">
 <label class="sr" for="ev-email">email</label><input class="f" id="ev-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="email">
+</div>
 <label class="sr" for="ev-ig">your instagram</label><input class="f" id="ev-ig" name="instagram" autocapitalize="none" spellcheck="false" placeholder="your instagram" autocomplete="off">
-<div class="pills"><button class="pill" type="button" aria-pressed="false" id="ev-open">open to doing something together</button></div>
+<div class="pills" id="ev-open-row"><button class="pill" type="button" aria-pressed="false" id="ev-open">open to doing something together</button></div>
 </div>
 <div id="ev-tip" hidden>
 <label class="sr" for="ev-temail">email, if you want to hear back</label><input class="f" id="ev-temail" name="tip_email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="email, if you want to hear back">
@@ -108,19 +120,35 @@
 <div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <button class="go" type="submit">send it →</button>
 <p class="err" role="status" aria-live="polite" hidden></p>
-<p class="k">you'll hear from us by email either way.</p>
+<p class="k" id="ev-hear">you'll hear from us by email either way.</p>
 </form>
+<p id="ev-down-row" hidden><button class="quiet" type="button" id="ev-down">take it down</button></p>
+<div class="ask" id="ev-ask" hidden>
+<p id="ev-ask-q"></p>
+<button class="go" type="button" id="ev-ask-yes">take it down</button>
+<button class="quiet" type="button" id="ev-ask-no">keep</button>
+<p class="err" role="status" aria-live="polite" id="ev-ask-err" hidden></p>
+</div>
+
 <div class="sent" id="ev-sent" hidden>
 <img id="ev-sent-img" alt="">
 <h2>got it.</h2>
 <p>we'll email you once we've looked.</p>
 <p><button class="quiet" type="button" id="ev-again">send another →</button></p>
 </div>
+<div class="sent" id="ev-saved" hidden>
+<h2>saved.</h2>
+<p>your event's page shows it now.</p>
+<p><button class="quiet" type="button" id="ev-more">change something else →</button></p>
+</div>
+<div class="sent" id="ev-gone" hidden>
+<h2>it's down.</h2>
+</div>
 </div>
 </main>
 <footer><a href="/deal/">the deal</a><a href="/made/">made</a><a href="https://www.instagram.com/surr.sayless/" target="_blank" rel="noopener">instagram</a><a href="/support/">support</a><a href="/imprint/">imprint</a><a href="/privacy/">privacy</a></footer>
 </div>
 <script src="/config.js?v=54557e0e"></script>
-<script src="/events.js?v=51479f6e"></script>
+<script src="/events.js?v=b5657acd"></script>
 </body>
 </html>

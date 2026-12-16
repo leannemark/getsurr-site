@@ -117,6 +117,9 @@ button, input { font: inherit; color: inherit; }
 .row .t { flex: 1; min-width: 0; }
 .row .t strong { display: block; font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
 .row .t span { display: block; font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin-top: 3px; overflow-wrap: anywhere; }
+/* an event row's two words: `link` (white) and `take down` */
+.evacts { display: flex; gap: 14px; flex: none; align-items: center; }
+.evacts .link.w { color: var(--ink); }
 .face {
   width: 40px;
   height: 40px;
