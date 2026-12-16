@@ -119,7 +119,7 @@ const DEAL = [
   "For dating, hooking up, making out — or just seeing who's around. Not for networking, selling or bots.",
   'No cis men. No exceptions.',
   "What's here stays here — no screenshots, no outing anyone.",
-  `<span class="tt-off">You need a code. Every member has three. None? <a href="${BASE}list/">We'll email you one</a>.</span><span class="tt-on">Free in every city until spring. No code needed until 31 January.</span>`,
+  `<span class="tt-off">You need a code. Every member has three. None? <a href="${BASE}list/">We'll email you one</a>.</span><span class="tt-on">Free in every city until membership starts in spring. No code needed until 31 January.</span>`,
   'A real person approves every profile. No fakes, no catfish.',
 ];
 const mail = '<a href="mailto:hello@getsurr.com">hello@getsurr.com</a>';
