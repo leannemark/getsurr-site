@@ -314,7 +314,17 @@ const invite = (title) => `<main class="inv" id="inv" hidden>
   });
 })();
 </script>`;
-write('404.html', plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', '').replace('</body>', `${invite()}\n</body>`));
+// an event's own page (brief event-pages-and-own-changes in the app repo): https://getsurr.com/e/{code}. like a member's link,
+// the address falls through to 404.html; e.js (which does nothing on any other address) reads the event and fills this empty
+// page. e/index.html is the same page as a real one, for the hand-set Cloudflare rule /e/* → /e/ (status 200). the event's
+// name is never in the html: only in the address and the server's answer.
+const eventPage = `<main class="evx" id="evx" hidden>
+<a class="big evx-mark" href="${BASE}">surr</a>
+<div id="evx-body"></div>
+</main>
+<script src="${BASE}config.js"></script>
+<script src="${BASE}e.js"></script>`;
+write('404.html', plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', '').replace('</body>', `${invite()}\n${eventPage}\n</body>`));
 // the same page as a real page (brief taste-test-loose-ends): once a Cloudflare rewrite rule sends /i/* to /i/ it answers
 // 200, so a link preview (WhatsApp, Messages) reads its own title, `you're invited to surr`. the preview never holds a code or
 // a name: they are only in the address, read by the script. description and picture stay the site's own. /i/ alone and a
@@ -326,6 +336,13 @@ write(
     .replace('<meta property="og:title" content="surr">', `<meta property="og:title" content="${INVITE_TITLE}">`)
     .replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"')
     .replace('</body>', `${invite(INVITE_TITLE)}\n</body>`),
+);
+
+write(
+  'e/index.html',
+  plain('surr', 'nothing here.', `<p><a href="${BASE}">the door →</a></p>`, '', 'e/')
+    .replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"')
+    .replace('</body>', `${eventPage}\n</body>`),
 );
 
 // open surr (brief email-opens-the-app in the app repo): the `open surr →` button in surr's emails links
@@ -444,4 +461,4 @@ const stamp = (dir) => {
 };
 stamp(root);
 
-console.log(`built: ${Object.keys(branches).length} deep-link copies, deal, support, seen, press, 404, open, privacy, imprint, terms, the allies door, ${moved.length + 2} forwarding pages, guidelines`);
+console.log(`built: ${Object.keys(branches).length} deep-link copies, deal, support, seen, press, 404, e, open, privacy, imprint, terms, the allies door, ${moved.length + 2} forwarding pages, guidelines`);

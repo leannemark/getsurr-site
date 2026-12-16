@@ -7,12 +7,22 @@
    - submit_event: the words and the two paths. The same flyer folder twice is one event (a double press).
    On getsurr.com it talks to production (config.js); anywhere else, only with ?staging in the address, to the test server
    (config.js BACKPAGES_STAGING), like the contact form. Every case ends in a visible line, never `sending…` forever; on a
-   failure everything typed stays. Nothing here keeps anything in the browser. */
+   failure everything typed stays. Nothing here keeps anything in the browser.
+
+   The organiser's own link, /events/?mine={key} (brief event-pages-and-own-changes in the app repo), opens the same form in
+   a third mode: no link field, filled in with what is stored (my_event), the flyer shown with `change`; `save changes →`
+   sends everything to the `my-event` function (a new flyer goes through the same shrink and the same inbox first; the
+   function looks up a new address and copies a new flyer, and the database stores the change whole); `take it down` asks
+   once and calls my_event_down. The key travels only in the address and in those three calls, never in a referrer. A key
+   that opens nothing (wrong, ended, taken down) is `nothing here.`. */
 (function () {
   'use strict';
   var C = window.SURR || {};
   var page = document.getElementById('ev-page');
   if (!page || !(C.EVENTS && C.EVENTS.ON)) return;
+  var MINE = (/[?&]mine=([^&#]*)/.exec(location.search) || [])[1];
+  if (MINE != null) { try { MINE = decodeURIComponent(MINE); } catch (x) { MINE = ''; } MINE = MINE.slice(0, 100); }
+  var mineMode = MINE != null;
   var LIVE = /(^|\.)getsurr\.com$/.test(location.hostname);
   var S = C.BACKPAGES_STAGING || {};
   var URL_ = !LIVE && /[?&]staging\b/.test(location.search) && S.URL ? S.URL : C.SUPABASE_URL;
@@ -28,10 +38,12 @@
   var form = $('ev'), file = $('ev-file'), flyerBox = $('ev-flyer'), err = form.querySelector('.err');
   var btn = form.querySelector('button.go'), sent = $('ev-sent');
   var mine = $('ev-mine'), tip = $('ev-tip'), openBtn = $('ev-open');
-  start.hidden = false;
+  if (!mineMode) start.hidden = false;
 
   /* the flyer as it will be sent: { flyer: Blob, pin: Blob, thumb: data URL, from: 'ra.co' | file name, folder } */
   var pic = null, kind = 'mine', busy = false, reading = 0;
+  // the last flyer still being shrunk: a save waits for it, so a just-picked flyer is never left out
+  var taking = Promise.resolve();
 
   function patience(ms) {
     if (!window.AbortController) return undefined;
@@ -110,7 +122,9 @@
     });
   }
   function take(src, from) {
-    return decode(src).then(shrink).then(function (p) { p.from = from; pic = p; drawFlyer(); });
+    var t = decode(src).then(shrink).then(function (p) { p.from = from; pic = p; drawFlyer(); });
+    taking = t.catch(function () {});
+    return t;
   }
   function drawFlyer() {
     flyerBox.textContent = '';
@@ -132,7 +146,7 @@
       flyerBox.appendChild(d);
     }
   }
-  function pick() { file.value = ''; file.click(); }
+  function pick() { if (busy) return; file.value = ''; file.click(); }
   file.addEventListener('change', function () {
     var f = file.files && file.files[0];
     if (!f) return;
@@ -213,16 +227,16 @@
   var NEED = [['title', 'event name'], ['date', 'date'], ['starts', 'starts'], ['place', 'place'], ['address', 'address'], ['city', 'city']];
   function missing() {
     for (var i = 0; i < NEED.length; i++) if (!F(NEED[i][0]).value.trim()) return NEED[i][1];
-    if (kind === 'mine' && !F('name').value.trim()) return 'your name or collective';
-    if (kind === 'mine' && !F('email').value.trim()) return 'email';
+    if (!mineMode && kind === 'mine' && !F('name').value.trim()) return 'your name or collective';
+    if (!mineMode && kind === 'mine' && !F('email').value.trim()) return 'email';
     return '';
   }
   function fail(msg) {
     busy = false; btn.disabled = false; btn.textContent = 'send it →';
     say(err, msg);
   }
-  function upload(name, b) {
-    return fetch(URL_ + '/storage/v1/object/event-inbox/' + pic.folder + '/' + name, {
+  function upload(folder, name, b) {
+    return fetch(URL_ + '/storage/v1/object/event-inbox/' + folder + '/' + name, {
       method: 'POST',
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg' },
       body: b, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: patience(30000)
@@ -237,6 +251,7 @@
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (mineMode) { saveMine(); return; }
     if (busy) return;
     say(err, '');
     if (!pic) { say(err, 'add the flyer first.'); return; }
@@ -259,7 +274,7 @@
     };
     if (v('website')) body.p_hp = v('website');
     var sentPic = pic;
-    upload('flyer.jpg', pic.flyer).then(function () { return upload('pin.jpg', pic.pin); }).then(function () {
+    upload(sentPic.folder, 'flyer.jpg', sentPic.flyer).then(function () { return upload(sentPic.folder, 'pin.jpg', sentPic.pin); }).then(function () {
       return fetch(URL_ + '/rest/v1/rpc/submit_event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: KEY },
@@ -289,4 +304,122 @@
     flyerBox.textContent = '';
     window.scrollTo(0, 0);
   });
+
+  /* ————— the organiser's own link ————— */
+  var NOTHING = 'nothing here.';
+  var NO_LOAD = "that didn't load. try again in a moment.";
+  var TOO_MANY = "that's enough changes for today. try again tomorrow.";
+  var EDITABLE = ['title', 'date', 'starts', 'ends', 'place', 'address', 'city', 'door', 'link', 'blurb', 'who_for', 'note', 'instagram'];
+  var h1 = $('ev-h1'), none = $('ev-none'), downRow = $('ev-down-row'), ask = $('ev-ask'), askErr = $('ev-ask-err');
+  var saved = $('ev-saved'), gone = $('ev-gone');
+  var stored = null;
+
+  function call(path, body) {
+    return fetch(URL_ + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY },
+      body: JSON.stringify(body),
+      credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: patience(30000)
+    });
+  }
+  // the page with only one line: nothing here, or it did not load
+  function only(text) {
+    busy = false;
+    h1.hidden = true; form.hidden = true; start.hidden = true; saved.hidden = true; gone.hidden = true;
+    downRow.hidden = true; ask.hidden = true;
+    say(none, text);
+  }
+  function showForm() {
+    h1.textContent = 'change your event'; h1.hidden = false;
+    saved.hidden = true; gone.hidden = true; say(none, '');
+    form.hidden = false; downRow.hidden = false; ask.hidden = true;
+    drawFlyer();
+  }
+  function fillMine(j) {
+    stored = j;
+    EDITABLE.forEach(function (k) { F(k).value = typeof j[k] === 'string' ? j[k] : ''; });
+    pic = typeof j.flyer_path === 'string' && j.flyer_path
+      ? { existing: true, thumb: URL_ + '/storage/v1/object/public/events/' + j.flyer_path, from: 'your flyer', site: false }
+      : null;
+    showForm();
+  }
+  function startMine() {
+    h1.hidden = true; form.hidden = true;
+    $('ev-intro').hidden = true; $('ev-kinds').hidden = true; $('ev-who-am-i').hidden = true;
+    $('ev-open-row').hidden = true; $('ev-hear').hidden = true;
+    setKind('mine');
+    btn.textContent = 'save changes →';
+    call('/rest/v1/rpc/my_event', { p_key: MINE }).then(function (r) {
+      // a refusal (a key of no use, or too many wrong ones) says the same as an unknown key
+      if (!r.ok) { only(r.status >= 400 && r.status < 500 ? NOTHING : NO_LOAD); return null; }
+      return r.json().then(function (j) {
+        if (j && typeof j === 'object' && j.title) fillMine(j); else only(NOTHING);
+      });
+    }).catch(function () { only(NO_LOAD); });
+  }
+  function failMine(msg) {
+    busy = false; btn.disabled = false; btn.textContent = 'save changes →';
+    say(err, msg);
+  }
+  function saveMine() {
+    if (busy) return;
+    say(err, '');
+    var m = missing();
+    if (m) { say(err, 'still missing: ' + m); return; }
+    busy = true; btn.disabled = true; btn.textContent = 'saving…';
+    var body = { key: MINE }, sentPic;
+    EDITABLE.forEach(function (k) { body[k] = F(k).value; });
+    // a flyer picked a moment ago may still be shrinking: wait for it, then send that one
+    taking.then(function () {
+      sentPic = pic;
+      if (!sentPic) throw new Error('no flyer');
+      if (sentPic.existing) return;
+      body.flyer = sentPic.folder;
+      return upload(sentPic.folder, 'flyer.jpg', sentPic.flyer).then(function () { return upload(sentPic.folder, 'pin.jpg', sentPic.pin); });
+    }).then(function () { return call('/functions/v1/my-event', body); }).then(function (r) {
+      return r.json().catch(function () { return {}; });
+    }).then(function (j) {
+      j = j || {};
+      if (j.ok) {
+        busy = false; btn.disabled = false; btn.textContent = 'save changes →';
+        // the new flyer is the event's now: a later save sends it no more
+        if (sentPic === pic) pic.existing = true;
+        stored.title = body.title;
+        h1.hidden = true; form.hidden = true; downRow.hidden = true; ask.hidden = true; saved.hidden = false;
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (j.error === 'nothing') { only(NOTHING); return; }
+      if (j.error === 'too_many_saves') { failMine(TOO_MANY); return; }
+      if (j.error === 'refused' && typeof j.message === 'string' && j.message) { failMine(j.message); return; }
+      failMine(FAIL);
+    }).catch(function (e) { failMine(e && e.message === 'no flyer' ? 'add the flyer first.' : FAIL); });
+  }
+  $('ev-more').addEventListener('click', function () { showForm(); window.scrollTo(0, 0); });
+  $('ev-down').addEventListener('click', function () {
+    if (busy) return;
+    $('ev-ask-q').textContent = 'take ' + String((stored && stored.title) || '').toLowerCase() + ' down?';
+    say(askErr, '');
+    downRow.hidden = true; ask.hidden = false;
+  });
+  $('ev-ask-no').addEventListener('click', function () { ask.hidden = true; downRow.hidden = false; });
+  $('ev-ask-yes').addEventListener('click', function () {
+    var yes = $('ev-ask-yes');
+    if (yes.disabled) return;
+    yes.disabled = true; say(askErr, '');
+    call('/rest/v1/rpc/my_event_down', { p_key: MINE }).then(function (r) {
+      if (!r.ok) { if (r.status >= 400 && r.status < 500) only(NOTHING); else throw new Error('down'); return; }
+      return r.json().then(function (done) {
+        if (done === true) {
+          h1.hidden = true; form.hidden = true; saved.hidden = true; say(none, ''); gone.hidden = false;
+          downRow.hidden = true; ask.hidden = true;
+          window.scrollTo(0, 0);
+        } else {
+          only(NOTHING);
+        }
+      });
+    }).catch(function () { yes.disabled = false; say(askErr, FAIL); });
+  });
+
+  if (mineMode) startMine();
 })();

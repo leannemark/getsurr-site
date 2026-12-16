@@ -284,7 +284,8 @@
     var who = l.member + ' ';
     if (l.pile === 'events') {
       var ev = String(l.event || 'an event').toLowerCase();
-      return ev + ': ' + ({ yes: 'yes', no: 'no', takedown: 'taken down' }[l.action] || l.action);
+      return ev + ': ' + ({ yes: 'yes', no: 'no', takedown: 'taken down', own_change: 'changed by the organiser',
+        own_takedown: 'taken down by the organiser' }[l.action] || l.action);
     }
     switch (l.action) {
       case 'approve': return who + 'approved ' + at(l.handle);
@@ -1081,7 +1082,9 @@
       h('div', { class: 'acts left' }, run.single ? h('a', { class: 'link', href: '#events', text: 'events →' }) : later()));
   }
 
-  // The two lists under the pile: what is on the map and what is saved for a city, each with `take down` (asks once).
+  // The two lists under the pile: what is on the map and what is saved for a city, each with `link` (copies the event's
+  // page) and `take down` (asks once). A row the organiser changed says `changed {since} ago` (brief
+  // event-pages-and-own-changes): the desk edits nothing, it only sees the change and can still take it down.
   function upLists(box, my) {
     desk('events_up').then(function (rows) {
       if (my !== gen) return;
@@ -1103,9 +1106,22 @@
               });
             });
           };
+          // `link` copies the event's own page (getsurr.com/e/{code}); `copied` for two seconds
+          var page = 'https://getsurr.com/e/' + String(r.id || '').replace(/^ev-/, '');
+          var c = h('button', { class: 'link w', type: 'button', text: 'link' });
+          var ct;
+          c.onclick = function () {
+            copyText(page).then(function () {
+              c.textContent = 'copied';
+              clearTimeout(ct);
+              ct = setTimeout(function () { c.textContent = 'link'; }, 2000);
+            }).catch(function () { /* nothing copied; the button stays `link` */ });
+          };
+          var when = evDay(r.starts_local) + ' · ' + String(r.city || '').toLowerCase() +
+            (r.changed_at ? ' · changed ' + since(r.changed_at) + ' ago' : '');
           return h('div', { class: 'row' },
-            h('div', { class: 't' }, h('strong', { text: evName(r) }), h('span', { text: evDay(r.starts_local) + ' · ' + String(r.city || '').toLowerCase() })),
-            b);
+            h('div', { class: 't' }, h('strong', { text: evName(r) }), h('span', { text: when })),
+            h('div', { class: 'evacts' }, c, b));
         })];
       }
       add(box, list('// on the map', rows.filter(function (r) { return r.on_map; })));

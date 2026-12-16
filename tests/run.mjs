@@ -8,6 +8,7 @@ import { form } from './form.mjs';
 import { contact } from './contact.mjs';
 import { events } from './events.mjs';
 import { invite } from './invite.mjs';
+import { eventpage } from './eventpage.mjs';
 import { tastetest } from './tastetest.mjs';
 import { deskList } from './desk-list.mjs';
 import { a11y } from './a11y.mjs';
@@ -39,6 +40,7 @@ await step('list form (W11)', form, (r) => `${r.rows.length} cases, chromium + w
 await step('contact form (CF)', contact, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('events page (EV)', events, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('member link page (TT-41)', invite, (r) => `${r.rows.length} cases, chromium + webkit`);
+await step('event page and own link (EV-36..47)', eventpage, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('taste test switch, off and on (TT-39, TT-40)', tastetest, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('desk applications list (DK)', deskList, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('accessibility (W16)', a11y, (r) => `${r.rows.length} page × size, axe + keyboard`);
