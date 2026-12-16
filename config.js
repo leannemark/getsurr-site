@@ -21,7 +21,7 @@ window.SURR = {
 
   /* the taste test (brief taste-test-opening-day in the app repo). false = this week's words, as the App Store words left them.
      true = the words once it is open: `on android? leave your email →` in every place that said `outside berlin?`, `Free in every
-     city until spring. No code needed until 31 January.` under the surr heading and on the deal, step 03 `Pick your city`, the list
+     city until membership starts in spring. No code needed until 31 January.` under the surr heading and on the deal, step 03 `Pick your city`, the list
      page `On android?` with one line under it, `We'll write when it's ready.` after sending, the seen sheet's code sentence gone,
      the press line `Free for anyone, anywhere, until spring.` change it, then run node scripts/build.mjs (the build stamps every
      page). on: the day Apple approves the taste test build, and only once the new terms are on the site. off again: 1 February 2027. */
