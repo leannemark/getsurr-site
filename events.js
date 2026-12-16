@@ -42,6 +42,8 @@
 
   /* the flyer as it will be sent: { flyer: Blob, pin: Blob, thumb: data URL, from: 'ra.co' | file name, folder } */
   var pic = null, kind = 'mine', busy = false, reading = 0;
+  // the last flyer still being shrunk: a save waits for it, so a just-picked flyer is never left out
+  var taking = Promise.resolve();
 
   function patience(ms) {
     if (!window.AbortController) return undefined;
@@ -120,7 +122,9 @@
     });
   }
   function take(src, from) {
-    return decode(src).then(shrink).then(function (p) { p.from = from; pic = p; drawFlyer(); });
+    var t = decode(src).then(shrink).then(function (p) { p.from = from; pic = p; drawFlyer(); });
+    taking = t.catch(function () {});
+    return t;
   }
   function drawFlyer() {
     flyerBox.textContent = '';
@@ -142,7 +146,7 @@
       flyerBox.appendChild(d);
     }
   }
-  function pick() { file.value = ''; file.click(); }
+  function pick() { if (busy) return; file.value = ''; file.click(); }
   file.addEventListener('change', function () {
     var f = file.files && file.files[0];
     if (!f) return;
@@ -231,8 +235,8 @@
     busy = false; btn.disabled = false; btn.textContent = 'send it →';
     say(err, msg);
   }
-  function upload(name, b) {
-    return fetch(URL_ + '/storage/v1/object/event-inbox/' + pic.folder + '/' + name, {
+  function upload(folder, name, b) {
+    return fetch(URL_ + '/storage/v1/object/event-inbox/' + folder + '/' + name, {
       method: 'POST',
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg' },
       body: b, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: patience(30000)
@@ -270,7 +274,7 @@
     };
     if (v('website')) body.p_hp = v('website');
     var sentPic = pic;
-    upload('flyer.jpg', pic.flyer).then(function () { return upload('pin.jpg', pic.pin); }).then(function () {
+    upload(sentPic.folder, 'flyer.jpg', sentPic.flyer).then(function () { return upload(sentPic.folder, 'pin.jpg', sentPic.pin); }).then(function () {
       return fetch(URL_ + '/rest/v1/rpc/submit_event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: KEY },
@@ -360,18 +364,19 @@
   function saveMine() {
     if (busy) return;
     say(err, '');
-    if (!pic) { say(err, 'add the flyer first.'); return; }
     var m = missing();
     if (m) { say(err, 'still missing: ' + m); return; }
     busy = true; btn.disabled = true; btn.textContent = 'saving…';
-    var body = { key: MINE };
+    var body = { key: MINE }, sentPic;
     EDITABLE.forEach(function (k) { body[k] = F(k).value; });
-    var sentPic = pic, first = Promise.resolve();
-    if (!pic.existing) {
-      body.flyer = pic.folder;
-      first = upload('flyer.jpg', pic.flyer).then(function () { return upload('pin.jpg', pic.pin); });
-    }
-    first.then(function () { return call('/functions/v1/my-event', body); }).then(function (r) {
+    // a flyer picked a moment ago may still be shrinking: wait for it, then send that one
+    taking.then(function () {
+      sentPic = pic;
+      if (!sentPic) throw new Error('no flyer');
+      if (sentPic.existing) return;
+      body.flyer = sentPic.folder;
+      return upload(sentPic.folder, 'flyer.jpg', sentPic.flyer).then(function () { return upload(sentPic.folder, 'pin.jpg', sentPic.pin); });
+    }).then(function () { return call('/functions/v1/my-event', body); }).then(function (r) {
       return r.json().catch(function () { return {}; });
     }).then(function (j) {
       j = j || {};
@@ -384,14 +389,15 @@
         window.scrollTo(0, 0);
         return;
       }
-      if (j.error === 'nothing' || j.error === 'too_many') { only(NOTHING); return; }
+      if (j.error === 'nothing') { only(NOTHING); return; }
       if (j.error === 'too_many_saves') { failMine(TOO_MANY); return; }
       if (j.error === 'refused' && typeof j.message === 'string' && j.message) { failMine(j.message); return; }
       failMine(FAIL);
-    }).catch(function () { failMine(FAIL); });
+    }).catch(function (e) { failMine(e && e.message === 'no flyer' ? 'add the flyer first.' : FAIL); });
   }
   $('ev-more').addEventListener('click', function () { showForm(); window.scrollTo(0, 0); });
   $('ev-down').addEventListener('click', function () {
+    if (busy) return;
     $('ev-ask-q').textContent = 'take ' + String((stored && stored.title) || '').toLowerCase() + ' down?';
     say(askErr, '');
     downRow.hidden = true; ask.hidden = false;
