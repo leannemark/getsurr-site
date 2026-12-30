@@ -25,7 +25,7 @@ window.SURR = {
      page `On android?` with one line under it, `We'll write when it's ready.` after sending, the seen sheet's code sentence gone,
      the press line `Free for anyone, anywhere, until spring.` change it, then run node scripts/build.mjs (the build stamps every
      page). on: the day Apple approves the taste test build, and only once the new terms are on the site. off again: 1 February 2027. */
-  TASTE_TEST_OPEN: false,
+  TASTE_TEST_OPEN: true,
 
   /* the radio ("the chip" on nights): SoundCloud's player does the sound, hidden under our chip, and loads only after the play tap.
      RADIO_ON: false = no chip anywhere. RADIO_EMBED_URL: the track's SoundCloud address; empty = no chip.
