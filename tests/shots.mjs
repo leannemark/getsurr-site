@@ -23,9 +23,9 @@ const OUT = join(root, 'tests', 'out');
 export const PAGES = {
   home: '/', 'home-in': '/', rings: '/rings/', map: '/map/', nights: '/nights/', list: '/list/', drive: '/drive/',
   get: '/get/', deal: '/deal/', made: '/made/', press: '/press/', support: '/support/', seen: '/seen/', privacy: '/privacy/', imprint: '/imprint/',
-  terms: '/terms/', open: '/open/', backpages: '/backpages/', '404': '/no-such-page/',
+  terms: '/terms/', delete: '/delete/', safety: '/safety/', open: '/open/', backpages: '/backpages/', '404': '/no-such-page/',
 };
-const PLAIN = new Set(['open', 'deal', 'made', 'press', 'support', 'seen', 'privacy', 'imprint', 'terms', '404']);
+const PLAIN = new Set(['open', 'deal', 'made', 'press', 'support', 'seen', 'privacy', 'imprint', 'terms', 'delete', 'safety', '404']);
 
 // phones are touch devices with their real pixel density; desktop sizes are a plain window
 const DEVICES = {
