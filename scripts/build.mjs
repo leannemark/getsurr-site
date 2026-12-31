@@ -362,6 +362,36 @@ write(
   ).replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"'),
 );
 
+// the two pages Google Play asks for before review (brief android-store-listing in the app repo). the words are approved word
+// for word (docs/PLAY_LISTING.md §8 and §9 there): the surr header names the app, and nothing else goes on them — so no
+// footer and no download pill.
+const bare = (title, h1, body, path) =>
+  plain(title, h1, body, '', path)
+    .replace(/<footer>.*<\/footer>\n/, '')
+    .replace(`${getApp}\n`, '');
+write(
+  'delete/index.html',
+  bare('delete your account · surr', '', `<p>delete your account in the app: you → account → delete account. it's gone within 30 days. no app? write to ${mail} from the address you signed up with and we'll do it by hand.</p>`, 'delete/'),
+);
+write(
+  'safety/index.html',
+  bare(
+    'keeping children safe · surr',
+    'keeping children safe',
+    [
+      'surr is a dating app for adults. you have to be 18 or over.',
+      'we ban child sexual abuse and exploitation on surr in any form, including pictures, messages, grooming and any sexual interest in children.',
+      'a person checks every profile and a live selfie before anyone gets in.',
+      `if something's wrong, open the ··· menu on any profile or chat and tap report. you can block them there too, or write to ${mail}.`,
+      'when we find child sexual abuse material or abuse, we remove it, close the account, report it to the authorities and follow the child safety laws that apply to us.',
+      `child safety contact: leanne mark, ${mail}.`,
+    ]
+      .map((t) => `<p>${t}</p>`)
+      .join('\n'),
+    'safety/',
+  ),
+);
+
 // the legal texts: word for word, wrapped in the plain page. the privacy policy is the generator's text as Till cleared it
 // (2026-09-30); the generator's seal badge is left out because it loads from another domain.
 const legal = (f) => `<div class="legal">\n${readFileSync(join(root, '_legal', f), 'utf8').trim()}\n</div>`;
@@ -461,4 +491,4 @@ const stamp = (dir) => {
 };
 stamp(root);
 
-console.log(`built: ${Object.keys(branches).length} deep-link copies, deal, support, seen, press, 404, e, open, privacy, imprint, terms, the allies door, ${moved.length + 2} forwarding pages, guidelines`);
+console.log(`built: ${Object.keys(branches).length} deep-link copies, deal, support, seen, press, delete, safety, 404, e, open, privacy, imprint, terms, the allies door, ${moved.length + 2} forwarding pages, guidelines`);
