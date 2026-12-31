@@ -371,7 +371,7 @@ const bare = (title, h1, body, path) =>
     .replace(`${getApp}\n`, '');
 write(
   'delete/index.html',
-  bare('delete your account · surr', '', `<p>delete your account in the app: you → account → delete account. it's gone within 30 days. no app? write to ${mail} from the address you signed up with and we'll do it by hand.</p>`, 'delete/'),
+  bare('delete your account · surr', '', `<p>delete your account in the app: you → account → delete account. it's gone within 30 days. no app? write to ${mail} from the address you signed up with and we'll do it by hand.</p>\n<p>your profile and content are removed. some records are kept for as long as the law requires or a report needs.</p>`, 'delete/'),
 );
 write(
   'safety/index.html',
