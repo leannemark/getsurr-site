@@ -303,6 +303,8 @@
       case 'add': return who + 'made ' + at(l.handle) + ' a day one';
       case 'put_back': return who + 'put an ad back on the back pages';
       case 'ban': return who + 'banned an email on the back pages';
+      case 'spoil': return who + 'spoiled ' + at(l.handle);
+      case 'unspoil': return who + 'took the spoiled mark off ' + at(l.handle);
       default: return who + l.action;
     }
   }
@@ -402,6 +404,9 @@
             : fb.count ? 'oldest ' + since(fb.oldest) + ' ago' : 'nothing waiting',
           false, function () { location.hash = 'feedback'; }),
         pile('day ones', d.day_ones ? d.day_ones.count : 0, '', false, function () { location.hash = 'day-ones'; }),
+        // who's sharing: an older server sends no `sharing`, and the row is not drawn.
+        d.sharing ? pile("who's sharing", d.sharing.month_in || 0, d.sharing.waiting > 0 ? d.sharing.waiting + ' waiting for you' : '', false,
+          function () { sharingY = 0; location.hash = 'sharing'; }) : null,
         d.back_pages ? pile('back pages', d.back_pages.count, d.back_pages.count ? 'taken down' : 'nothing waiting', false,
           function () { location.hash = 'back-pages'; }, backPagesLine(d.back_pages)) : null,
         h('div', { class: 'kick', text: '// quotes' }),
@@ -518,6 +523,80 @@
         dayOnesView.added = null;
       }
     }).catch(function (err) { if (my === gen && !guard(err)) failed(dayOnesView); });
+  }
+
+  /* ---------- who's sharing (desk-whos-sharing) ---------- */
+
+  // Members who brought friends in, most first, and a mark for who has been
+  // spoiled. Counts only; the server orders them. A row opens the member.
+  var sharingY = 0;
+  function shDay(ts) { return day(ts).replace(/^0/, ''); } // `9 jan`, as the brief writes it
+  function sharingView(keepPlace) {
+    var my = ++gen;
+    desk('sharing').then(function (d) {
+      if (my !== gen) return;
+      d = d || {};
+      var people = d.people || [];
+      var top = (d.month_in || 0) + (d.month_in === 1 ? ' friend' : ' friends') + ' brought in'
+        + (d.waiting > 0 ? ' · ' + d.waiting + ' waiting for you' : '');
+      var rows = people.map(function (p) {
+        var sub = [p.city || 'no city',
+          p.waiting > 0 ? p.waiting + ' waiting' : null,
+          p.week > 0 ? '+' + p.week + ' this week' : null,
+          p.spoiled_at ? 'spoiled ' + shDay(p.spoiled_at) : null].filter(Boolean).join(' · ');
+        return h('button', { class: 'ap sh', type: 'button', onclick: function () {
+            sharingY = window.scrollY || 0;
+            location.hash = 'sharing-' + p.id;
+          } },
+          h('span', { class: 't' }, h('strong', { text: '@' + p.handle }), h('span', { text: sub })),
+          h('span', { class: 'r', text: p['in'] + ' in' }));
+      });
+      show(h('div', { class: 'bar' }, h('a', { class: 'back', href: '#', text: '‹ the desk' }), h('span', { class: 'name', text: "who's sharing" })),
+        h('div', { class: 'kick', text: '// this month' }),
+        h('p', { class: 'line', text: top }),
+        h('div', { class: 'kick', text: '// the generous ones' }),
+        rows.length ? h('div', { class: 'shl' }, rows) : h('p', { class: 'line', text: 'nobody has brought a friend yet.' }));
+      if (keepPlace && sharingY) window.scrollTo(0, sharingY);
+    }).catch(function (err) { if (my === gen && !guard(err)) failed(function () { sharingView(keepPlace); }); });
+  }
+
+  // One member: who they brought, newest first, and the mark. Someone no
+  // longer in answers null: the page says so and offers the way back.
+  function sharingPerson(pid, given) {
+    var my = ++gen;
+    var back = h('a', { class: 'back', href: '#sharing', text: "‹ who's sharing" });
+    function draw(p) {
+      if (!p) {
+        show(h('div', { class: 'bar' }, back, h('span', null)),
+          h('p', { class: 'line', text: COPY.gone + '.' }));
+        return;
+      }
+      var msg = h('p', { class: 'line err', hidden: true, text: COPY.failed });
+      var brought = (p.brought || []).map(function (b) {
+        return h('div', { text: [at(b.handle), b.city || 'no city', b.state === 'in' ? 'in since ' + shDay(b.since) : 'waiting'].join(' · ') });
+      });
+      function mark(action, el) {
+        el.disabled = true;
+        msg.hidden = true;
+        desk(action, { id: p.id }).then(function (np) { if (my === gen) draw(np); }).catch(function (err) {
+          if (my !== gen || guard(err)) return;
+          el.disabled = false;
+          msg.hidden = false;
+        });
+      }
+      var spoil = h('button', { class: 'btn', type: 'button', text: 'mark as spoiled', onclick: function (e) { mark('spoil', e.currentTarget); } });
+      var off = p.spoiled_at ? h('button', { class: 'link', type: 'button', text: 'take it off', onclick: function (e) { mark('unspoil', e.currentTarget); } }) : null;
+      show(h('div', { class: 'bar' }, back, h('span', { class: 'name', text: '@' + p.handle })),
+        h('p', { class: 'line', text: p['in'] + ' in' + (p.waiting > 0 ? ' · ' + p.waiting + ' waiting' : '') }),
+        h('div', { class: 'kick', text: '// who they brought' }),
+        h('div', { class: 'log' }, brought),
+        p.spoiled_at ? h('p', { class: 'line', text: 'spoiled ' + shDay(p.spoiled_at) }) : null,
+        h('div', { class: 'acts left' }, spoil, off),
+        msg);
+    }
+    if (given !== undefined) { draw(given); return; }
+    desk('sharing_person', { id: pid }).then(function (p) { if (my === gen) draw(p); })
+      .catch(function (err) { if (my === gen && !guard(err)) failed(function () { sharingPerson(pid); }); });
   }
 
   /* ---------- a pile, one at a time ---------- */
@@ -1241,6 +1320,7 @@
 
   var DEEP = new RegExp('^#(application|report)-(' + UUID + ')$');
   var DEEP_EVENT = /^#event-(ev-[a-z0-9]{10})$/;
+  var DEEP_SHARING = new RegExp('^#sharing-(' + UUID + ')$');
   function route() {
     if (!sheet.hidden) document.getElementById('sheet-no').click();
     if (!session) { login(); return; }
@@ -1257,6 +1337,8 @@
     else if (hash === '#history') historyView();
     else if (hash === '#cities') listGate(citiesView);
     else if (hash === '#day-ones') dayOnesView();
+    else if (hash === '#sharing') sharingView(true);
+    else if (DEEP_SHARING.test(hash)) sharingPerson(DEEP_SHARING.exec(hash)[1]);
     else if (hash === '#back-pages') openPile('back_pages');
     else home();
   }

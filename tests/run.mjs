@@ -11,6 +11,7 @@ import { invite } from './invite.mjs';
 import { eventpage } from './eventpage.mjs';
 import { tastetest } from './tastetest.mjs';
 import { deskList } from './desk-list.mjs';
+import { deskSharing } from './desk-sharing.mjs';
 import { a11y } from './a11y.mjs';
 import { paints } from './paints.mjs';
 import { frames } from './frames.mjs';
@@ -43,6 +44,7 @@ await step('member link page (TT-41)', invite, (r) => `${r.rows.length} cases, c
 await step('event page and own link (EV-36..47)', eventpage, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('taste test switch, off and on (TT-39, TT-40)', tastetest, (r) => `${r.rows.length} cases, chromium + webkit`);
 await step('desk applications list (DK)', deskList, (r) => `${r.rows.length} checks, chromium + webkit`);
+await step("desk who's sharing (SH)", deskSharing, (r) => `${r.rows.length} checks, chromium + webkit`);
 await step('accessibility (W16)', a11y, (r) => `${r.rows.length} page × size, axe + keyboard`);
 await step('splash paints (W1/W9)', async () => { const r = await paints(); return { r, problems: r.filter((x) => x.paints > 30).map((x) => `${x.size}: ${x.paints} repaints during the cut`) }; },
   ({ r }) => r.map((x) => `${x.size}: ${x.paints} paints`).join(', '));
