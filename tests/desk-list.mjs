@@ -1,5 +1,6 @@
-// The desk's applications list (brief desk-applications-list in the app repo, break-it rows DK-2, DK-3, DK-4, DK-6), and the
-// events lists' `changed` and `link` (brief event-pages-and-own-changes) —
+// The desk's applications list (brief desk-applications-list in the app repo, break-it rows DK-2, DK-3, DK-4, DK-6), the
+// events lists' `changed` and `link` (brief event-pages-and-own-changes), and the home with the door open or closed
+// (brief desk-list-clears, break-it rows LX-1, LX-7) —
 // in the browser, with the `desk` function stood in for (nothing reaches a server; the page is signed in with a made-up
 // session). Each case opens /desk/#applications and checks what a person would see: the two groups, the order, the
 // right-hand words, a tap opening one person, and the way back to the list after approve, decline or `later`.
@@ -64,6 +65,32 @@ function standIn(start, { oldServer = false, decidedElsewhere = [] } = {}) {
       default:
         return [400, { error: 'bad_request' }];
     }
+  };
+  return s;
+}
+
+// The home (brief desk-list-clears): `door` true / false, or undefined for a server from before it (no door_open, no
+// android figures). Example numbers as in the brief's picture.
+function homeData(door, { android = 6 } = {}) {
+  const totals = { members: 38, list: 26, list_week: 0, beta: 3, beta_week: 0, happenings: 19, happenings_week: 0,
+    day_ones: 21, day_ones_week: 0, list_iphone: 5, list_android: door === undefined ? 6 : 0, list_unsaid: 3 };
+  const d = {
+    reports: { count: 0, oldest: null }, applications: { count: 3, oldest: ago(5) }, list: { count: 14, new: 0 },
+    feedback: { count: 2, oldest: ago(26), takedowns: 0 }, quotes: 4, beta: { count: 3, can_send: true },
+    day_ones: { count: 21 }, back_pages: { count: 0, open: false, yesterday: {} }, events: { count: 1, oldest: ago(26) },
+    totals, frozen: [], today: [],
+  };
+  if (door !== undefined) { d.door_open = door; totals.android = android; totals.android_week = 0; }
+  return d;
+}
+function homeStandIn(door, opts) {
+  const s = { calls: [] };
+  s.answer = (body) => {
+    s.calls.push(body.action);
+    if (body.action === 'home') return [200, { data: homeData(door, opts) }];
+    if (body.action === 'list') return [200, { data: [] }];
+    if (body.action === 'cities') return [200, { data: [] }];
+    return [400, { error: 'bad_request' }];
   };
   return s;
 }
@@ -265,6 +292,69 @@ export async function deskList() {
         check(ename, 'history: the organiser\'s lines', log[0] === 'heat: changed by the organiser' && log[1] === 'sal: taken down by the organiser' && log[2] === 'old: taken down', log.join(' | '));
         check(ename, 'events: no page errors', errors.length === 0, errors.join(' · '));
         await page.close();
+      }
+      // The home (desk-list-clears): door open → no list pile, no `the list by city →`, no `the list` total, no beta;
+      // `waiting for android` where `the list` stood. Door closed → the list is back, split iphone / unsaid.
+      // An older server (LX-7) → as before, minus the beta link. `#list` / `#cities` typed by hand with the door open → home.
+      {
+        const homeText = async (page) => {
+          await page.waitForSelector('.pile', { timeout: 5000 });
+          return {
+            piles: await texts(page, '.pile strong'),
+            pileLines: await texts(page, '.pile .t span'),
+            kicks: await texts(page, '.kick'),
+            totals: (await page.$$eval('.kick', (ks) => { const k = ks.find((x) => x.textContent === '// totals'); return k ? [...k.nextElementSibling.children].map((c) => c.textContent) : []; })),
+            links: await texts(page, '.foot a'),
+            buttons: await texts(page, 'button'),
+          };
+        };
+        {
+          const { page, errors } = await open(browser, base, homeStandIn(true), { hash: '' });
+          const t = await homeText(page);
+          check(ename, 'door open: no list pile', !t.piles.includes('the list'), t.piles.join(','));
+          check(ename, 'door open: no beta link', !t.kicks.includes('// beta link') && !t.buttons.includes('send the link'), t.kicks.join(','));
+          check(ename, 'door open: totals as in the picture', t.totals.join(' | ') === 'members · 38 | waiting for android · 6 | sapphic happenings · 19 | day ones · 21', t.totals.join(' | '));
+          check(ename, 'door open: no list by city link', !t.links.includes('the list by city →') && t.links.includes('all history →'), t.links.join(','));
+          await page.screenshot({ path: `${OUT}/${ename}-home-open.png`, fullPage: true });
+          check(ename, 'door open: no page error', !errors.length, errors.join('; '));
+          await page.close();
+        }
+        for (const hash of ['#list', '#cities']) {
+          const s = homeStandIn(true);
+          const { page } = await open(browser, base, s, { hash });
+          const t = await homeText(page);
+          check(ename, `door open: ${hash} typed by hand goes home`, t.piles.includes('applications') && !s.calls.includes(hash.slice(1)) && (await page.evaluate(() => location.hash)) === '', s.calls.join(','));
+          await page.close();
+        }
+        {
+          const { page } = await open(browser, base, homeStandIn(true, { android: 0 }), { hash: '' });
+          const t = await homeText(page);
+          check(ename, 'door open, nobody waiting for android: no line', t.totals.join(' | ') === 'members · 38 | sapphic happenings · 19 | day ones · 21', t.totals.join(' | '));
+          await page.close();
+        }
+        {
+          const s = homeStandIn(false);
+          const { page, errors } = await open(browser, base, s, { hash: '' });
+          const t = await homeText(page);
+          check(ename, 'door closed: the list is back, iphone and unsaid only', t.piles.includes('the list') && t.pileLines.includes('iphone 5 · unsaid 3'), t.pileLines.join(','));
+          check(ename, 'door closed: totals with the list and android', t.totals.join(' | ') === 'members · 38 | the list · 26 | waiting for android · 6 | sapphic happenings · 19 | day ones · 21', t.totals.join(' | '));
+          check(ename, 'door closed: list by city link, still no beta', t.links.includes('the list by city →') && !t.kicks.includes('// beta link'), t.links.join(','));
+          await page.screenshot({ path: `${OUT}/${ename}-home-closed.png`, fullPage: true });
+          await page.click('.pile >> text=the list');
+          await page.waitForFunction(() => location.hash === '#list');
+          await page.waitForTimeout(300);
+          check(ename, 'door closed: the list opens', s.calls.includes('list'), s.calls.join(','));
+          check(ename, 'door closed: no page error', !errors.length, errors.join('; '));
+          await page.close();
+        }
+        {
+          const { page, errors } = await open(browser, base, homeStandIn(undefined), { hash: '' });
+          const t = await homeText(page);
+          check(ename, 'older server: the list as before', t.piles.includes('the list') && t.pileLines.includes('iphone 5 · android 6 · unsaid 3') && t.links.includes('the list by city →'), t.pileLines.join(','));
+          check(ename, 'older server: totals as before, minus beta', t.totals.join(' | ') === 'members · 38 | the list · 26 | sapphic happenings · 19 | day ones · 21', t.totals.join(' | '));
+          check(ename, 'older server: no beta link, no page error', !t.kicks.includes('// beta link') && !errors.length, errors.join('; '));
+          await page.close();
+        }
       }
     } finally {
       await browser.close();

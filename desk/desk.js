@@ -307,76 +307,48 @@
     }
   }
 
-  /* ---------- home: the beta link (site-beta-link-ask) ---------- */
-
-  // Shown only while someone is waiting. A count, never the addresses. The send
-  // asks once, in place, then emails everyone waiting; a second tap carries on
-  // with anyone the first one didn't reach.
-  function betaSection(b, my) {
-    if (!b || !b.count) return null;
-    function waiting(n) { return n + ' waiting for the link'; }
-    var count = h('p', { class: 'line', text: waiting(b.count) });
-    if (!b.can_send) {
-      return [h('div', { class: 'kick', text: '// beta link' }), count,
-        h('p', { class: 'line', text: "the testflight link isn't set yet." })];
-    }
-    var note = h('p', { class: 'line', hidden: true });
-    var acts = h('div', { class: 'acts left' });
-    var n = b.count;
-    function offer() {
-      acts.replaceChildren(h('button', { class: 'btn', type: 'button', text: 'send the link', onclick: askFirst }));
-    }
-    function askFirst() {
-      note.hidden = true;
-      var send = h('button', { class: 'btn go', type: 'button', text: 'send' });
-      var no = h('button', { class: 'btn', type: 'button', text: 'not now' });
-      no.onclick = offer;
-      send.onclick = function () {
-        send.disabled = no.disabled = true;
-        desk('beta_send').then(function (r) {
-          if (my !== gen) return;
-          n = r.left;
-          count.textContent = waiting(n);
-          note.className = 'line';
-          note.textContent = 'sent to ' + r.sent + '.' + (r.left ? ' ' + r.left + " didn't go, tap again." : '');
-          note.hidden = false;
-          if (r.left) offer(); else acts.replaceChildren();
-        }).catch(function (err) {
-          if (my !== gen || guard(err)) return;
-          note.className = 'line err';
-          note.textContent = COPY.failed;
-          note.hidden = false;
-          offer();
-        });
-      };
-      acts.replaceChildren(h('span', { class: 'q', text: 'send to ' + n + '?' }), send, no);
-    }
-    offer();
-    return [h('div', { class: 'kick', text: '// beta link' }), count, note, acts];
-  }
-
   /* ---------- home: totals (desk-totals) ---------- */
 
   // Counts only, counted live on the server. The weekly change shows only when
   // it is above zero. An older server sends no totals: nothing is drawn.
-  function totalsSection(t) {
+  // While the door is open (desk-list-clears) `the list` is hidden; `waiting
+  // for android` stands where it stood, and only when above zero. The beta
+  // link's line is gone for good.
+  function totalsSection(t, doorOpen) {
     if (!t) return null;
     function line(name, n, week) {
       return h('div', { text: name + ' · ' + n + (week > 0 ? ' · +' + week + ' this week' : '') });
     }
     return [h('div', { class: 'kick', text: '// totals' }), h('div', { class: 'line' },
       line('members', t.members),
-      line('the list', t.list, t.list_week),
-      line('waiting for the beta link', t.beta, t.beta_week),
+      doorOpen ? null : line('the list', t.list, t.list_week),
+      t.android > 0 ? line('waiting for android', t.android, t.android_week) : null,
       line('sapphic happenings', t.happenings, t.happenings_week),
       line('day ones', t.day_ones, t.day_ones_week))];
   }
 
   // The list pile's phone split (list-phone-question): rows on the pile by the
   // form's optional answer. An older server sends no split: nothing is drawn.
-  function phoneSplit(t) {
+  // A server that knows the door (desk-list-clears) never has android on the
+  // pile, so its split is iphone and unsaid only.
+  function phoneSplit(d) {
+    var t = d.totals;
     if (!t || t.list_iphone == null) return null;
+    if ('door_open' in d) return 'iphone ' + t.list_iphone + ' · unsaid ' + t.list_unsaid;
     return 'iphone ' + t.list_iphone + ' · android ' + t.list_android + ' · unsaid ' + t.list_unsaid;
+  }
+
+  // While the door is open the list is hidden: `#list` or `#cities` typed by
+  // hand goes to the home. An older server (no door_open) opens it as before.
+  function listGate(go) {
+    var my = ++gen;
+    desk('home').then(function (d) {
+      if (my !== gen) return;
+      if (d && d.door_open === true) {
+        history.replaceState(null, '', location.pathname + location.search);
+        home();
+      } else go();
+    }).catch(function (err) { if (my === gen && !guard(err)) failed(function () { listGate(go); }); });
   }
 
   /* ---------- the back pages: counts (back-pages-server) ---------- */
@@ -396,6 +368,7 @@
     desk('home').then(function (d) {
       if (my !== gen) return;
       var rep = d.reports, apps = d.applications, list = d.list, fb = d.feedback;
+      var doorOpen = d.door_open === true;
       function pile(title, n, lineText, hot, go, line2) {
         var zero = !n;
         return h('button', { class: 'pile' + (zero ? ' zero' : ''), type: 'button', disabled: !go, onclick: go },
@@ -423,7 +396,7 @@
         pile('applications', apps.count, apps.count ? 'oldest ' + since(apps.oldest) + ' ago' : 'nothing waiting', false, function () { location.hash = 'applications'; }),
         d.events ? pile('events', d.events.count, d.events.count ? 'oldest ' + since(d.events.oldest) + ' ago' : 'nothing waiting', false,
           function () { location.hash = 'events'; }) : null,
-        pile('the list', list.count, list.count ? list.new + ' new since yesterday' : 'nothing waiting', false, function () { location.hash = 'list'; }, phoneSplit(d.totals)),
+        doorOpen ? null : pile('the list', list.count, list.count ? list.new + ' new since yesterday' : 'nothing waiting', false, function () { location.hash = 'list'; }, phoneSplit(d)),
         pile('feedback', fb.count,
           fb.takedowns ? fb.takedowns + (fb.takedowns === 1 ? ' quote' : ' quotes') + ' to take down'
             : fb.count ? 'oldest ' + since(fb.oldest) + ' ago' : 'nothing waiting',
@@ -433,14 +406,13 @@
           function () { location.hash = 'back-pages'; }, backPagesLine(d.back_pages)) : null,
         h('div', { class: 'kick', text: '// quotes' }),
         h('div', { class: 'acts left' }, h('a', { class: 'link', href: '#quotes', text: d.quotes + ' kept →' })),
-        betaSection(d.beta, my),
         frozen.length ? [h('div', { class: 'kick', text: '// frozen' }), frozen] : null,
         todayLines.length ? [h('div', { class: 'kick', text: '// handled today' }), h('div', { class: 'log' }, todayLines)] : null,
-        totalsSection(d.totals),
+        totalsSection(d.totals, doorOpen),
         h('div', { class: 'grow' }),
         h('div', { class: 'foot' },
           h('span', { class: 'links' },
-            h('a', { class: 'link', href: '#cities', text: 'the list by city →' }),
+            doorOpen ? null : h('a', { class: 'link', href: '#cities', text: 'the list by city →' }),
             h('a', { class: 'link', href: '#history', text: 'all history →' })),
           signOutLink()));
     }).catch(function (err) { if (my === gen && !guard(err)) failed(home); });
@@ -1279,10 +1251,11 @@
     else if (ev) openOne('events', ev[1]);
     else if (hash === '#events') openPile('events');
     else if (hash === '#applications') applicationsList(false);
-    else if (/^#(reports|list|feedback)$/.test(hash)) openPile(hash.slice(1));
+    else if (hash === '#list') listGate(function () { openPile('list'); });
+    else if (/^#(reports|feedback)$/.test(hash)) openPile(hash.slice(1));
     else if (hash === '#quotes') quotesView();
     else if (hash === '#history') historyView();
-    else if (hash === '#cities') citiesView();
+    else if (hash === '#cities') listGate(citiesView);
     else if (hash === '#day-ones') dayOnesView();
     else if (hash === '#back-pages') openPile('back_pages');
     else home();
