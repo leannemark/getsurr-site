@@ -176,6 +176,10 @@ button, input { font: inherit; color: inherit; }
   overflow-wrap: anywhere;
 }
 .ap .r.from { color: var(--ink-2); }
+/* who's sharing: a member a row, how many in on the right */
+.shl { border-top: 1px solid var(--rule); }
+.ap.sh { align-items: baseline; padding-block: 13px; }
+.ap.sh .r { color: var(--ink); font-size: 15px; }
 
 /* buttons hug their label */
 .acts {
